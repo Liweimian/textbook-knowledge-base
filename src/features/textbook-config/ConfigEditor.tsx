@@ -52,7 +52,7 @@ export function ConfigEditor({
   function submit() {
     try {
       validateRecord(draft)
-      if (!onSave({ ...draft, version: draft.version.trim() }))
+      if (!onSave({ ...draft, version: draft.version.trim(), textbookName: current && draft.version === current.version && draft.edition === current.edition && draft.grade === current.grade && draft.term === current.term && draft.stage === current.stage ? current.textbookName : undefined }))
         setError('保存失败，请检查配置后重试。')
     } catch (e) {
       setError(e instanceof Error ? e.message : '保存失败')

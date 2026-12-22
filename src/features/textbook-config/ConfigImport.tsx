@@ -18,7 +18,7 @@ export function downloadConfigTemplate(scope: 'region' | 'school') {
   const sheet = utils.aoa_to_sheet([
     headers,
     [
-      scope === 'region' ? '10010' : 'demo-school-a',
+      scope === 'region' ? '110105' : 'demo-school-a',
       '2026-2027',
       '高中',
       '数学',

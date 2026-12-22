@@ -10,15 +10,16 @@ export interface ConfigRecord {
   term: string
   version: string
   edition: string
+  textbookName?: string
   enabled: boolean
 }
 export const regions = [
-  { id: '10010', name: '北京市朝阳区（演示）' },
+  { id: '110105', name: '北京市朝阳区（演示）' },
   { id: 'demo-haidian', name: '北京市海淀区（演示）' },
 ]
 export const schools = [
-  { id: 'demo-school-a', name: '朝阳区示例学校一', regionId: '10010' },
-  { id: 'demo-school-b', name: '朝阳区示例学校二', regionId: '10010' },
+  { id: 'demo-school-a', name: '朝阳区示例学校一', regionId: '110105' },
+  { id: 'demo-school-b', name: '朝阳区示例学校二', regionId: '110105' },
 ]
 export const years = ['2026-2027', '2025-2026', '2024-2025']
 export const grades: Record<Stage, string[]> = {
@@ -28,10 +29,12 @@ export const grades: Record<Stage, string[]> = {
 }
 const key = 'textbook-config-demo.v1'
 export const sampleRecords: ConfigRecord[] = [
+  {id:'screenshot-primary-1',scope:'region',targetId:'110105',year:'2025-2026',stage:'小学',subject:'语文',grade:'一年级',term:'下学期',version:'统编版',edition:'2024',textbookName:'统编版(2024) 一年级下册(1001137)',enabled:true},
+  {id:'screenshot-primary-2',scope:'region',targetId:'110105',year:'2025-2026',stage:'小学',subject:'语文',grade:'二年级',term:'下学期',version:'统编版',edition:'2021',textbookName:'统编版(2021) 二年级下册(1000436)',enabled:true},
   {
     id: 'r-math',
     scope: 'region',
-    targetId: '10010',
+    targetId: '110105',
     year: years[0],
     stage: '高中',
     subject: '数学',
@@ -43,7 +46,7 @@ export const sampleRecords: ConfigRecord[] = [
   {
     id: 'r-physics',
     scope: 'region',
-    targetId: '10010',
+    targetId: '110105',
     year: years[0],
     stage: '高中',
     subject: '物理',
@@ -55,7 +58,7 @@ export const sampleRecords: ConfigRecord[] = [
   {
     id: 'r-chemistry',
     scope: 'region',
-    targetId: '10010',
+    targetId: '110105',
     year: years[0],
     stage: '高中',
     subject: '化学',
@@ -67,7 +70,7 @@ export const sampleRecords: ConfigRecord[] = [
   {
     id: 'r-middle',
     scope: 'region',
-    targetId: '10010',
+    targetId: '110105',
     year: years[0],
     stage: '初中',
     grade: '七年级',
@@ -107,6 +110,12 @@ export function loadConfigs(): ConfigRecord[] {
     )
   )
     throw Error('配置数据读取失败，请检查浏览器保存数据。')
+  for (const row of data) {
+    if (row.scope === 'region' && row.targetId === '10010') row.targetId = '110105'
+  }
+  for (const row of sampleRecords.filter(r => r.id.startsWith('screenshot-'))) {
+    if (!data.some(r => r.id === row.id)) data.push(structuredClone(row))
+  }
   return data
 }
 export function saveConfigs(records: ConfigRecord[]) {

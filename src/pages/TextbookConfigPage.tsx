@@ -171,7 +171,7 @@ export function TextbookConfigPage({ scope }: { scope: 'region' | 'school' }) {
           </div>
         </div>
         <div className="config-demo">
-          演示数据 · 朝阳区编号 10010 沿用截图；学校及教材配置为样例。
+          朝阳区 110105 · 小学语文两条配置来自提供的截图，高中及学校配置为演示样例。
         </div>
         <section className="config-filters panel">
           <div className="config-filter-row">
@@ -184,7 +184,7 @@ export function TextbookConfigPage({ scope }: { scope: 'region' | 'school' }) {
                 value={query}
                 allowClear
                 placeholder={
-                  isSchool ? '输入学校名称或编号' : '输入朝阳区或 10010'
+                  isSchool ? '输入学校名称或编号' : '输入朝阳区或 110105'
                 }
                 prefix={<Search size={15} />}
                 onChange={(e) => setQuery(e.target.value)}
@@ -372,7 +372,7 @@ export function TextbookConfigPage({ scope }: { scope: 'region' | 'school' }) {
                     </>
                   )}
                   <th>科目</th>
-                  <th>教材版本</th>
+                  <th>{stage === '高中' ? '教材版本' : '教材'}</th>
                   <th>版次</th>
                   {isSchool && <th>生效来源</th>}
                   <th>状态</th>
@@ -395,7 +395,7 @@ export function TextbookConfigPage({ scope }: { scope: 'region' | 'school' }) {
                       </>
                     )}
                     <td>{r.subject}</td>
-                    <td>{r.version}</td>
+                    <td>{stage === '高中' ? r.version : (r.textbookName ?? `${r.version}(${r.edition}) ${r.grade ?? ''}`)}</td>
                     <td>{r.edition}</td>
                     {isSchool && (
                       <td>
