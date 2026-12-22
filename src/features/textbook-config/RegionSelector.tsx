@@ -23,7 +23,6 @@ export function RegionSelector({
   allowParent?: boolean
 }) {
   const hasProvince = !!value
-  const hasCity = !!value && value !== provinceId
   const district = regions.some((r) => r.id === value) ? value : undefined
   return (
     <div className="region-selector">
@@ -42,32 +41,24 @@ export function RegionSelector({
         showSearch
         optionFilterProp="label"
         aria-label="选择城市"
-        value={hasCity ? cityId : undefined}
+        value={district}
         placeholder="请选择市"
         allowClear
         disabled={disabled || !hasProvince}
-        options={[{ value: cityId, label: '市辖区（110100）' }]}
+        options={regions.map((r) => ({
+          value: r.id,
+          label: r.name.replace('北京市', '').replace('（演示）', '') + '（' + r.id + '）',
+        }))}
         onChange={(id) => onChange(id || provinceId)}
       />
       <MetisSelect
-        showSearch
-        optionFilterProp="label"
         aria-label="选择区县"
-        value={district}
-        placeholder="请选择区/县"
-        allowClear
-        disabled={disabled || !hasCity}
-        options={regions.map((r) => ({
-          value: r.id,
-          label:
-            r.name.replace('北京市', '').replace('（演示）', '') +
-            '（' +
-            r.id +
-            '）',
-        }))}
-        onChange={(id) => onChange(id || cityId)}
+        value={undefined}
+        placeholder={district ? '无下级地区' : '请选择区/县'}
+        disabled
+        options={[]}
       />
-      {!allowParent && hasCity && !district && (
+      {!allowParent && hasProvince && !district && (
         <span className="region-hint">请选择区/县</span>
       )}
     </div>
