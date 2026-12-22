@@ -161,12 +161,17 @@ export function upsertConfigs(
     const k = [row.scope, row.targetId, dimension(row)].join('|')
     if (seen.has(k)) throw Error('导入文件包含相同范围的重复配置。')
     seen.add(k)
-    const i = next.findIndex(
+    const existingId = next.findIndex((r) => r.id === row.id)
+    const matchingDimension = next.findIndex(
       (r) =>
         r.scope === row.scope &&
         r.targetId === row.targetId &&
         dimension(r) === dimension(row)
     )
+    if (existingId >= 0 && matchingDimension >= 0 && existingId !== matchingDimension) {
+      throw Error('目标范围已有教材配置，请编辑对应记录。')
+    }
+    const i = existingId >= 0 ? existingId : matchingDimension
     if (i < 0) next.push(row)
     else next[i] = { ...row, id: next[i].id }
   }
