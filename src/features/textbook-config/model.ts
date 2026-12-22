@@ -1,0 +1,190 @@
+import { subjectsByStage, type Stage } from '../../types'
+export interface ConfigRecord {
+  id: string
+  scope: 'region' | 'school'
+  targetId: string
+  year: string
+  stage: Stage
+  subject: string
+  grade?: string
+  term: string
+  version: string
+  edition: string
+  enabled: boolean
+}
+export const regions = [
+  { id: '10010', name: '北京市朝阳区（演示）' },
+  { id: 'demo-haidian', name: '北京市海淀区（演示）' },
+]
+export const schools = [
+  { id: 'demo-school-a', name: '朝阳区示例学校一', regionId: '10010' },
+  { id: 'demo-school-b', name: '朝阳区示例学校二', regionId: '10010' },
+]
+export const years = ['2026-2027', '2025-2026', '2024-2025']
+export const grades: Record<Stage, string[]> = {
+  小学: ['一年级', '二年级', '三年级', '四年级', '五年级', '六年级'],
+  初中: ['七年级', '八年级', '九年级'],
+  高中: [],
+}
+const key = 'textbook-config-demo.v1'
+export const sampleRecords: ConfigRecord[] = [
+  {
+    id: 'r-math',
+    scope: 'region',
+    targetId: '10010',
+    year: years[0],
+    stage: '高中',
+    subject: '数学',
+    term: '全年',
+    version: '人教A版',
+    edition: '2019',
+    enabled: true,
+  },
+  {
+    id: 'r-physics',
+    scope: 'region',
+    targetId: '10010',
+    year: years[0],
+    stage: '高中',
+    subject: '物理',
+    term: '全年',
+    version: '人教版',
+    edition: '2019',
+    enabled: true,
+  },
+  {
+    id: 'r-chemistry',
+    scope: 'region',
+    targetId: '10010',
+    year: years[0],
+    stage: '高中',
+    subject: '化学',
+    term: '全年',
+    version: '人教版',
+    edition: '2019',
+    enabled: true,
+  },
+  {
+    id: 'r-middle',
+    scope: 'region',
+    targetId: '10010',
+    year: years[0],
+    stage: '初中',
+    grade: '七年级',
+    subject: '数学',
+    term: '上学期',
+    version: '人教版',
+    edition: '2024',
+    enabled: true,
+  },
+  {
+    id: 's-math',
+    scope: 'school',
+    targetId: 'demo-school-a',
+    year: years[0],
+    stage: '高中',
+    subject: '数学',
+    term: '全年',
+    version: '人教B版',
+    edition: '2019',
+    enabled: true,
+  },
+]
+export function loadConfigs(): ConfigRecord[] {
+  const raw = localStorage.getItem(key)
+  if (!raw) return structuredClone(sampleRecords)
+  const data = JSON.parse(raw)
+  if (
+    !Array.isArray(data) ||
+    data.some(
+      (r) =>
+        !r.id ||
+        !r.targetId ||
+        !['school', 'region'].includes(r.scope) ||
+        !['小学', '初中', '高中'].includes(r.stage) ||
+        !r.version ||
+        !r.edition
+    )
+  )
+    throw Error('配置数据读取失败，请检查浏览器保存数据。')
+  return data
+}
+export function saveConfigs(records: ConfigRecord[]) {
+  localStorage.setItem(key, JSON.stringify(records))
+}
+export const dimension = (r: ConfigRecord) =>
+  [r.year, r.stage, r.grade ?? '', r.term, r.subject].join('|')
+export function validateRecord(record: ConfigRecord) {
+  if (!subjectsByStage[record.stage]?.includes(record.subject))
+    throw Error('科目与学段不匹配。')
+  if (
+    !record.targetId ||
+    !record.year ||
+    !record.subject ||
+    !record.version.trim()
+  )
+    throw Error('请填写完整配置。')
+  if (
+    !/^\d{4}-\d{4}$/.test(record.year) ||
+    Number(record.year.slice(5)) !== Number(record.year.slice(0, 4)) + 1
+  )
+    throw Error('学年请填写连续年份，如2026-2027。')
+  if (!/^\d{4}$/.test(record.edition)) throw Error('版次请填写四位年份。')
+  if (
+    record.stage !== '高中' &&
+    !grades[record.stage].includes(record.grade ?? '')
+  )
+    throw Error('请选择对应年级。')
+  if (record.stage === '高中' && record.grade)
+    throw Error('高中配置无须填写年级。')
+  if (!['全年', '上学期', '下学期'].includes(record.term))
+    throw Error('学期应为全年、上学期或下学期。')
+  if (
+    record.scope === 'region' &&
+    !regions.some((r) => r.id === record.targetId)
+  )
+    throw Error('区域编号不存在于演示区域列表。')
+  if (
+    record.scope === 'school' &&
+    !schools.some((s) => s.id === record.targetId)
+  )
+    throw Error('学校编号不存在于演示学校列表。')
+}
+export function upsertConfigs(
+  current: ConfigRecord[],
+  incoming: ConfigRecord[]
+) {
+  const next = [...current]
+  const seen = new Set<string>()
+  for (const row of incoming) {
+    validateRecord(row)
+    const k = [row.scope, row.targetId, dimension(row)].join('|')
+    if (seen.has(k)) throw Error('导入文件包含相同范围的重复配置。')
+    seen.add(k)
+    const i = next.findIndex(
+      (r) =>
+        r.scope === row.scope &&
+        r.targetId === row.targetId &&
+        dimension(r) === dimension(row)
+    )
+    if (i < 0) next.push(row)
+    else next[i] = { ...row, id: next[i].id }
+  }
+  return next
+}
+export function effectiveRecords(records: ConfigRecord[], schoolId: string) {
+  const school = schools.find((s) => s.id === schoolId)
+  if (!school) return []
+  const local = records.filter(
+    (r) => r.scope === 'school' && r.targetId === schoolId && r.enabled
+  )
+  const regional = records.filter(
+    (r) => r.scope === 'region' && r.targetId === school.regionId && r.enabled
+  )
+  const map = new Map(
+    regional.map((r) => [dimension(r), { ...r, schoolId, source: '区域配置' }])
+  )
+  for (const r of local)
+    map.set(dimension(r), { ...r, schoolId, source: '学校配置' })
+  return [...map.values()]
+}

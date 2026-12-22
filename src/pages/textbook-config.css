@@ -1,0 +1,273 @@
+.config-page {
+  max-width: 1800px;
+  margin: auto;
+  padding: 20px 24px 40px;
+}
+.config-nav-current {
+  color: white;
+}
+.config-scope {
+  display: flex;
+  gap: 4px;
+  padding: 3px;
+  background: #f3f5f8;
+  border-radius: 6px;
+}
+.config-scope a {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+  text-decoration: none;
+  padding: 8px 14px;
+  color: #66778c;
+  font-size: 13px;
+  border-radius: 4px;
+}
+.config-scope a.selected {
+  background: white;
+  color: #1766cd;
+  box-shadow: 0 1px 3px #253c641a;
+}
+.config-demo {
+  font-size: 12px;
+  color: #87919e;
+  margin: 0 4px 14px;
+}
+.config-filters {
+  padding: 20px 22px;
+  margin-bottom: 16px;
+}
+.config-filter-row {
+  display: flex;
+  gap: 16px;
+  align-items: end;
+  flex-wrap: wrap;
+}
+.config-filter-row > div {
+  display: grid;
+  gap: 8px;
+  min-width: 120px;
+  flex: 1;
+}
+.config-filter-row label {
+  font-size: 13px;
+  color: #5c6b7f;
+}
+.config-filter-row .config-target-search {
+  flex: 2;
+  min-width: 230px;
+}
+.config-targets {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-top: 18px;
+  padding-top: 15px;
+  border-top: 1px solid #f0f2f5;
+  font-size: 12px;
+  color: #8591a1;
+}
+.config-targets > span {
+  margin-right: 6px;
+}
+.config-targets button {
+  background: none;
+  border: 1px solid transparent;
+  padding: 5px 9px;
+  border-radius: 4px;
+  color: #637187;
+  font-size: 12px;
+}
+.config-targets button.active {
+  color: #1766cd;
+  background: #edf5ff;
+  border-color: #d7e8ff;
+}
+.config-targets small {
+  margin-left: 6px;
+  color: #8c98a8;
+}
+.config-rule {
+  color: #657892;
+  background: #eef4fd;
+  border-radius: 6px;
+  padding: 11px 16px;
+  font-size: 13px;
+  margin-bottom: 16px;
+}
+.config-result-bar {
+  display: flex;
+  justify-content: space-between;
+  gap: 15px;
+  align-items: center;
+  padding: 17px 22px;
+  border-bottom: 1px solid #edf0f4;
+  flex-wrap: wrap;
+}
+.config-view,
+.config-toolbar {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.config-view h2 {
+  font-size: 16px;
+}
+.config-view > span {
+  font-size: 12px;
+  color: #8491a3;
+  margin-left: 8px;
+}
+.config-view button {
+  border: 0;
+  background: none;
+  font-size: 14px;
+  color: #8491a3;
+  padding: 5px 0;
+  margin-right: 12px;
+}
+.config-view button.active {
+  color: #1766cd;
+  font-weight: 600;
+}
+.config-table-wrap {
+  overflow: auto;
+}
+.config-table {
+  width: 100%;
+  border-collapse: collapse;
+  text-align: left;
+  font-size: 13px;
+  white-space: nowrap;
+}
+.config-table th {
+  background: #fafbfc;
+  color: #637186;
+  font-weight: 550;
+  padding: 14px 18px;
+  border-bottom: 1px solid #edf0f4;
+}
+.config-table td {
+  padding: 18px;
+  border-bottom: 1px solid #edf0f4;
+  color: #34465f;
+}
+.config-table td strong {
+  font-weight: 500;
+  display: block;
+}
+.config-table small {
+  display: block;
+  color: #98a2af;
+  font-size: 11px;
+  margin-top: 4px;
+}
+.config-source {
+  padding: 3px 7px;
+  color: #66778e;
+  background: #f0f3f7;
+  border-radius: 4px;
+  font-size: 11px;
+}
+.config-source.school {
+  color: #286ac3;
+  background: #edf4ff;
+}
+.config-state {
+  color: #438b6b;
+  font-size: 12px;
+}
+.config-state.disabled {
+  color: #98a2af;
+}
+.config-row-actions {
+  display: flex;
+  gap: 12px;
+}
+.config-row-actions button {
+  border: 0;
+  padding: 0;
+  background: transparent;
+  color: #2877d7;
+  font-size: 12px;
+}
+.config-row-actions button.danger {
+  color: #c55b58;
+}
+.config-empty {
+  display: grid;
+  justify-items: center;
+  gap: 12px;
+  padding: 55px 20px;
+  color: #8c98aa;
+}
+.config-empty h3 {
+  font-size: 15px;
+  color: #66778e;
+  font-weight: 500;
+}
+.config-empty p {
+  font-size: 13px;
+}
+.config-form {
+  display: grid;
+  grid-template-columns: 75px minmax(0, 1fr);
+  gap: 16px 12px;
+  align-items: center;
+}
+.config-form label {
+  font-size: 13px;
+  color: #536278;
+}
+.config-error {
+  color: #c34641 !important;
+  font-size: 13px;
+}
+.config-form .config-error {
+  grid-column: 1/-1;
+}
+.config-feedback {
+  padding: 10px 22px;
+  font-size: 13px;
+  color: #368764;
+}
+.config-import {
+  display: grid;
+  gap: 14px;
+  font-size: 13px;
+  color: #63758d;
+  line-height: 1.7;
+}
+.config-preview {
+  max-height: 220px;
+  overflow: auto;
+  background: #f6f8fb;
+  padding: 12px;
+}
+.home-entry + .home-entry {
+  margin-top: 16px;
+}
+@media (max-width: 700px) {
+  .config-page {
+    padding: 12px;
+  }
+  .config-page .page-heading {
+    flex-wrap: wrap;
+  }
+  .config-filters {
+    padding: 15px;
+  }
+  .config-result-bar {
+    padding: 13px;
+  }
+  .config-toolbar {
+    gap: 5px;
+  }
+  .config-toolbar button {
+    font-size: 12px;
+  }
+  .config-form {
+    grid-template-columns: 65px minmax(0, 1fr);
+  }
+}
