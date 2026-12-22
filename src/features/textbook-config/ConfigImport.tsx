@@ -3,8 +3,21 @@ import { MetisDialog } from '@yuanfudao/metis-web-component/dist/MetisDialog'
 import { useRef, useState } from 'react'
 import { read, utils, writeFile } from 'xlsx'
 import { stages, type Stage } from '../../types'
-import { dimension, validateRecord, type ConfigRecord } from './model'
+import { dimension, grades, validateRecord, type ConfigRecord } from './model'
+import { textbookChoices } from './textbooks'
 const headers = [
+  '区域id',
+  '学段',
+  '学科',
+  '年级',
+  '学期',
+  '学年',
+  '教材版本',
+  '版次',
+  '教材id',
+  '教材状态',
+]
+const legacyHeaders = [
   '对象编号',
   '学年',
   '学段',
@@ -21,13 +34,13 @@ export function downloadConfigTemplate(scope: 'region' | 'school') {
     headers,
     [
       scope === 'region' ? '110105' : 'demo-school-a',
-      '2026-2027',
       '高中',
       '数学',
+      '',
+      '',
+      '2026-2027',
       '人教A版',
       '2019',
-      '',
-      '全年',
       '',
       '',
     ],
@@ -74,29 +87,69 @@ export function ConfigImport({
         raw: false,
         blankrows: true,
       })
-      if (headers.some((h, i) => values[0]?.[i] !== h))
+      const legacy = values[0]?.[0] === '对象编号'
+      if (
+        (legacy ? legacyHeaders : headers).some((h, i) => values[0]?.[i] !== h)
+      )
         throw Error('表头与模板不一致，请重新下载模板。')
       const parsed: ConfigRecord[] = []
       for (let i = 1; i < values.length; i++) {
         const cols = values[i].map((v) => String(v).trim())
         if (cols.every((v) => !v)) continue
         try {
+          const ordered = legacy
+            ? cols
+            : [
+                cols[0],
+                cols[5],
+                cols[1],
+                cols[2],
+                cols[6],
+                cols[7],
+                cols[3],
+                cols[4],
+                cols[8],
+                cols[9],
+              ]
           const [
             targetId,
-            year,
+            yearValue,
             stage,
             subject,
             version,
             edition,
-            grade,
-            term,
-            textbookName,
-            textbookStatus,
-          ] = cols
+            gradeValue,
+            termValue,
+            textbookValue,
+            statusValue,
+          ] = ordered
           if (!stages.includes(stage as Stage))
             throw Error('学段应为小学、初中或高中。')
-          if (stage === '高中' && grade) throw Error('高中配置请清空年级列。')
-          if(stage!=='高中'&&(!textbookName||!['已启用','未启用'].includes(textbookStatus)))throw Error('小学、初中请填写教材及教材状态（已启用/未启用）。')
+          const high = stage === '高中'
+          if (
+            high &&
+            (gradeValue ||
+              (termValue && !(legacy && termValue === '全年')) ||
+              textbookValue ||
+              statusValue)
+          )
+            throw Error('高中年级、学期、教材ID、教材状态请留空。')
+          const grade = grades[stage as Stage].includes(gradeValue)
+            ? gradeValue
+            : grades[stage as Stage][
+                Number(gradeValue) - (stage === '初中' ? 7 : 1)
+              ]
+          const term =
+            termValue === '第一学期'
+              ? '上学期'
+              : termValue === '第二学期'
+              ? '下学期'
+              : termValue === '全册'
+              ? '全年'
+              : termValue
+          const year = /^\d{4}$/.test(yearValue)
+            ? yearValue + '-' + (Number(yearValue) + 1)
+            : yearValue
           const r: ConfigRecord = {
             id: crypto.randomUUID(),
             scope,
@@ -106,11 +159,31 @@ export function ConfigImport({
             subject,
             version,
             edition,
-            grade: grade || undefined,
-            term: term || '全年',
+            grade: high ? undefined : grade,
+            term: high ? '全年' : term,
             enabled: true,
-            textbookName:stage==='高中'?undefined:textbookName,
-            textbookStatus:stage==='高中'?undefined:textbookStatus as '已启用'|'未启用',
+          }
+          if (!high) {
+            const status =
+              statusValue === '1'
+                ? '已启用'
+                : statusValue === '0'
+                ? '未启用'
+                : statusValue
+            if (!textbookValue || !['已启用', '未启用'].includes(status))
+              throw Error('请填写教材ID与教材状态（1/0）。')
+            const selected = textbookChoices(r).find((t) =>
+              legacy ? t.name === textbookValue : t.id === textbookValue
+            )
+            if (!selected)
+              throw Error('教材ID与学段、科目、年级、学期不匹配或尚未收录。')
+            Object.assign(r, {
+              textbookId: selected.id,
+              textbookName: selected.name,
+              version: selected.version,
+              edition: selected.edition,
+              textbookStatus: status,
+            })
           }
           validateRecord(r)
           parsed.push(r)

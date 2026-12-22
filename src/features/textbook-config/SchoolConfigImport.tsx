@@ -7,31 +7,31 @@ import { dimension, grades, validateRecord, type ConfigRecord } from './model'
 import { textbookChoices } from './textbooks'
 const headers = [
   '学校id',
+  '学段',
   '学科',
   '年级',
   '学期（第一学期，第二学期，全册）',
   '学年',
-  '教材id',
-  '教材状态（1启用 0不启用）',
-  '阶段',
   '教材版本',
   '版次',
+  '教材id',
+  '教材状态（1启用 0不启用）',
 ]
 export function downloadSchoolTemplate(schoolId: string, stage: Stage) {
   const data =
     stage === '高中'
-      ? [schoolId, '数学', '', '', '2026', '', '', '高中', '人教A版', '2019']
+      ? [schoolId, '高中', '数学', '', '', '2026', '人教A版', '2019', '', '']
       : [
           schoolId,
+          stage,
           stage === '小学' ? '语文' : '数学',
           stage === '小学' ? '1' : '7',
           '第二学期',
           '2025',
+          '',
+          '',
           stage === '小学' ? '1001137' : 'ms-math-2019-7b',
           '0',
-          stage,
-          '',
-          '',
         ]
   const workbook = utils.book_new()
   const sheet = utils.aoa_to_sheet([headers, data])
@@ -72,13 +72,32 @@ export function SchoolConfigImport({
         defval: '',
         blankrows: true,
       })
-      if (values[0]?.[0] !== '学校id' || values[0]?.[5] !== '教材id')
+      const legacy = values[0]?.[5] === '教材id'
+      if (
+        legacy
+          ? values[0]?.[0] !== '学校id'
+          : headers.some((h, i) => values[0]?.[i] !== h)
+      )
         throw Error('请使用学校教材配置模板。')
       const parsed: ConfigRecord[] = []
       for (let i = 1; i < values.length; i++) {
         const cols = values[i].map((v) => String(v).trim())
         if (cols.every((c) => !c)) continue
         try {
+          const ordered = legacy
+            ? cols
+            : [
+                cols[0],
+                cols[2],
+                cols[3],
+                cols[4],
+                cols[5],
+                cols[8],
+                cols[9],
+                cols[1],
+                cols[6],
+                cols[7],
+              ]
           const [
             id,
             subject,
@@ -90,7 +109,7 @@ export function SchoolConfigImport({
             stageValue,
             version,
             edition,
-          ] = cols
+          ] = ordered
           if (id !== schoolId) throw Error('学校id与当前查询学校不一致。')
           const selectedStage = (stageValue || stage) as Stage
           if (!['小学', '初中', '高中'].includes(selectedStage))
