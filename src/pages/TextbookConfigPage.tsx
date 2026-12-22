@@ -391,9 +391,9 @@ function ConfigWorkspace({
                   <th>{isSchool ? '学校' : '区域'}</th>
                   <th>学年</th>
                   <th>学段</th>
-                  <th>学期</th>
-                  <th>年级</th>
                   <th>科目</th>
+                  <th>年级</th>
+                  <th>学期</th>
                   <th>教材版本</th>
                   <th>版次</th>
                   <th>教材名称</th>
@@ -412,9 +412,9 @@ function ConfigWorkspace({
                     </td>
                     <td>{r.year}</td>
                     <td>{r.stage}</td>
-                    <td>{r.stage==='高中'?'':r.term}</td>
-                    <td>{r.stage==='高中'?'':r.grade}</td>
                     <td>{r.subject}</td>
+                    <td>{r.stage==='高中'?'':r.grade}</td>
+                    <td>{r.stage==='高中'?'':r.term}</td>
                     <td>{textbookMetadata(r).version}</td>
                     <td>{textbookMetadata(r).edition}</td>
                     <td>{textbookMetadata(r).name}</td>
