@@ -24,6 +24,11 @@ import {
   RegionSelector,
   isRegionInSelection,
 } from '../features/textbook-config/RegionSelector'
+import {
+  SchoolConfigImport,
+  downloadSchoolTemplate,
+} from '../features/textbook-config/SchoolConfigImport'
+import { SchoolWorkspace } from '../features/textbook-config/SchoolWorkspace'
 import { stages, subjectsByStage, type Stage } from '../types'
 import './textbook-config.css'
 const options = (values: readonly string[]) =>
@@ -40,6 +45,21 @@ function readData() {
   }
 }
 export function TextbookConfigPage({ scope }: { scope: 'region' | 'school' }) {
+  return scope === 'school' ? (
+    <SchoolWorkspace>
+      {(id) => <ConfigWorkspace key={id} scope="school" schoolId={id} />}
+    </SchoolWorkspace>
+  ) : (
+    <ConfigWorkspace scope="region" />
+  )
+}
+function ConfigWorkspace({
+  scope,
+  schoolId,
+}: {
+  scope: 'region' | 'school'
+  schoolId?: string
+}) {
   const [initial] = useState(readData)
   const [records, setRecords] = useState(initial.records ?? [])
   const [query, setQuery] = useState('')
@@ -49,7 +69,15 @@ export function TextbookConfigPage({ scope }: { scope: 'region' | 'school' }) {
   const [subject, setSubject] = useState('')
   const [grade, setGrade] = useState('')
   const [filterTarget, setFilterTarget] = useState('')
-  const [applied, setApplied] = useState({query:'',term:'',year:years[0],stage:'高中' as Stage,subject:'',grade:'',filterTarget:''})
+  const [applied, setApplied] = useState({
+    query: '',
+    term: '',
+    year: years[0],
+    stage: '高中' as Stage,
+    subject: '',
+    grade: '',
+    filterTarget: '',
+  })
   const [view, setView] = useState('effective')
   const [editor, setEditor] = useState<{ record?: ConfigRecord } | null>(null)
   const [importing, setImporting] = useState(false)
@@ -57,7 +85,7 @@ export function TextbookConfigPage({ scope }: { scope: 'region' | 'school' }) {
   const [message, setMessage] = useState('')
   const [pending, setPending] = useState<ConfigRecord | null>(null)
   const isSchool = scope === 'school'
-  const targets = isSchool ? schools : regions
+  const targets = isSchool ? schools.filter((s) => s.id === schoolId) : regions
   const nameOf = (id: string) => targets.find((t) => t.id === id)?.name ?? id
   const matchesTarget = (id: string) => {
     const t = targets.find((t) => t.id === id)
@@ -66,15 +94,18 @@ export function TextbookConfigPage({ scope }: { scope: 'region' | 'school' }) {
         ? !applied.filterTarget || applied.filterTarget === id
         : isRegionInSelection(id, applied.filterTarget)) &&
       (!applied.query ||
-        [id, t?.name].join(' ').toLowerCase().includes(applied.query.toLowerCase()))
+        [id, t?.name]
+          .join(' ')
+          .toLowerCase()
+          .includes(applied.query.toLowerCase()))
     )
   }
   const own = records
-    .filter((r) => r.scope === scope)
+    .filter((r) => r.scope === scope && (!isSchool || r.targetId === schoolId))
     .map((r) => ({ ...r, source: isSchool ? '学校配置' : '区域配置' }))
   const allRows: Row[] =
     isSchool && view === 'effective'
-      ? schools.flatMap((s) => effectiveRecords(records, s.id))
+      ? effectiveRecords(records, schoolId!)
       : own
   const rows = allRows.filter(
     (r) =>
@@ -179,28 +210,7 @@ export function TextbookConfigPage({ scope }: { scope: 'region' | 'school' }) {
         </div>
         <section className="config-filters panel">
           <div className="config-filter-row">
-            <div className="config-target-search">
-              <label>{isSchool ? '学校名称 / 编号' : '区域'}</label>
-              {isSchool ? (
-                <MetisInput
-                  id="config-target-query"
-                  value={query}
-                  allowClear
-                  placeholder="输入学校名称或编号"
-                  prefix={<Search size={15} />}
-                  onChange={(e) => setQuery(e.target.value)}
-                />
-              ) : (
-                <RegionSelector
-                  value={filterTarget}
-                  allowParent
-                  onChange={(id) => {
-                    setFilterTarget(id)
-                    setQuery('')
-                  }}
-                />
-              )}
-            </div>
+            {!isSchool&&<div className="config-target-search"><label>区域</label><RegionSelector value={filterTarget} allowParent onChange={id=>{setFilterTarget(id);setQuery('')}}/></div>}
             <div>
               <label>学年</label>
               <MetisSelect
@@ -252,20 +262,36 @@ export function TextbookConfigPage({ scope }: { scope: 'region' | 'school' }) {
                 </div>
               </>
             )}
-                <div>
-                  <label>学期</label>
-                  <MetisSelect
-                    aria-label="学期筛选"
-                    value={stage === '高中' ? '' : term}
-                    disabled={stage === '高中'}
-                    options={[
-                      { label: '全部学期', value: '' },
-                      ...options(['全年', '上学期', '下学期']),
-                    ]}
-                    onChange={setTerm}
-                  />
-                </div>
-            <MetisButton type="primary" icon={<Search size={15}/>} onClick={()=>setApplied({query,term,year,stage,subject,grade,filterTarget})}>搜索</MetisButton>
+            <div>
+              <label>学期</label>
+              <MetisSelect
+                aria-label="学期筛选"
+                value={stage === '高中' ? '' : term}
+                disabled={stage === '高中'}
+                options={[
+                  { label: '全部学期', value: '' },
+                  ...options(['全年', '上学期', '下学期']),
+                ]}
+                onChange={setTerm}
+              />
+            </div>
+            <MetisButton
+              type="primary"
+              icon={<Search size={15} />}
+              onClick={() =>
+                setApplied({
+                  query,
+                  term,
+                  year,
+                  stage,
+                  subject,
+                  grade,
+                  filterTarget,
+                })
+              }
+            >
+              搜索
+            </MetisButton>
             <MetisButton
               type="text"
               onClick={() => {
@@ -275,7 +301,15 @@ export function TextbookConfigPage({ scope }: { scope: 'region' | 'school' }) {
                 setGrade('')
                 setTerm('')
                 setYear(years[0])
-                setApplied({query:'',term:'',year:years[0],stage,subject:'',grade:'',filterTarget:''})
+                setApplied({
+                  query: '',
+                  term: '',
+                  year: years[0],
+                  stage,
+                  subject: '',
+                  grade: '',
+                  filterTarget: '',
+                })
               }}
             >
               重置
@@ -309,7 +343,11 @@ export function TextbookConfigPage({ scope }: { scope: 'region' | 'school' }) {
               <MetisButton
                 type="link"
                 icon={<Download size={15} />}
-                onClick={() => downloadConfigTemplate(scope)}
+                onClick={() =>
+                  isSchool
+                    ? downloadSchoolTemplate(schoolId!, stage)
+                    : downloadConfigTemplate(scope)
+                }
               >
                 下载模板
               </MetisButton>
@@ -362,7 +400,8 @@ export function TextbookConfigPage({ scope }: { scope: 'region' | 'school' }) {
                   <th>{applied.stage === '高中' ? '教材版本' : '教材'}</th>
                   <th>版次</th>
                   {isSchool && <th>生效来源</th>}
-                  <th>状态</th>{applied.stage!=='高中'&&<th>教材状态</th>}
+                  <th>状态</th>
+                  {applied.stage !== '高中' && <th>教材状态</th>}
                   <th>操作</th>
                 </tr>
               </thead>
@@ -415,7 +454,9 @@ export function TextbookConfigPage({ scope }: { scope: 'region' | 'school' }) {
                         {r.enabled ? '生效' : '已停用'}
                       </span>
                     </td>
-                    {applied.stage!=='高中'&&<td>{r.textbookStatus??'已启用'}</td>}
+                    {applied.stage !== '高中' && (
+                      <td>{r.textbookStatus ?? '已启用'}</td>
+                    )}
                     <td>
                       <div className="config-row-actions">
                         <button onClick={() => edit(r)}>
@@ -470,7 +511,14 @@ export function TextbookConfigPage({ scope }: { scope: 'region' | 'school' }) {
                     setSubject('')
                     setGrade('')
                     setTerm('')
-                    setApplied({...applied,query:'',filterTarget:'',subject:'',grade:'',term:''})
+                    setApplied({
+                      ...applied,
+                      query: '',
+                      filterTarget: '',
+                      subject: '',
+                      grade: '',
+                      term: '',
+                    })
                   }}
                 >
                   清除筛选
@@ -484,19 +532,27 @@ export function TextbookConfigPage({ scope }: { scope: 'region' | 'school' }) {
         <ConfigEditor
           scope={scope}
           current={editor.record}
-          target={filterTarget}
+          target={isSchool ? schoolId : filterTarget}
           stage={stage}
           onClose={() => setEditor(null)}
           onSave={(r) => save([r])}
         />
       )}
-      {importing && (
-        <ConfigImport
-          scope={scope}
-          onClose={() => setImporting(false)}
-          onSave={save}
-        />
-      )}
+      {importing &&
+        (isSchool ? (
+          <SchoolConfigImport
+            schoolId={schoolId!}
+            stage={stage}
+            onClose={() => setImporting(false)}
+            onSave={save}
+          />
+        ) : (
+          <ConfigImport
+            scope={scope}
+            onClose={() => setImporting(false)}
+            onSave={save}
+          />
+        ))}
       {pending && (
         <MetisDialog
           open

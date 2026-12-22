@@ -1,9 +1,10 @@
-import {textbookChoices} from './textbooks'
-import {EditionYearPicker,textbookVersions} from '../../components/EditionYearPicker'
 import { MetisDialog } from '@yuanfudao/metis-web-component/dist/MetisDialog'
-import { MetisInput } from '@yuanfudao/metis-web-component/dist/MetisInput'
 import { MetisSelect } from '@yuanfudao/metis-web-component/dist/MetisSelect'
 import { useState } from 'react'
+import {
+  EditionYearPicker,
+  textbookVersions,
+} from '../../components/EditionYearPicker'
 import { stages, subjectsByStage, type Stage } from '../../types'
 import {
   grades,
@@ -14,6 +15,7 @@ import {
   type ConfigRecord,
 } from './model'
 import { RegionSelector } from './RegionSelector'
+import { textbookChoices } from './textbooks'
 const opts = (items: readonly string[]) =>
   items.map((value) => ({ label: value, value }))
 export function ConfigEditor({
@@ -47,25 +49,44 @@ export function ConfigEditor({
           version: '人教版',
           edition: '2019',
           enabled: true,
-          textbookStatus: stage==='高中'?undefined:'未启用',
+          textbookStatus: stage === '高中' ? undefined : '未启用',
         }
   )
   const [error, setError] = useState('')
   const patch = (value: Partial<ConfigRecord>) => {
-    const changed=['stage','subject','grade','term'].some(key=>key in value && value[key as keyof ConfigRecord]!==draft[key as keyof ConfigRecord])
-    setDraft({...draft,...value,...(changed?{textbookName:undefined,textbookStatus:value.stage==='高中'?undefined:'未启用'}:{})})
+    const changed = ['stage', 'subject', 'grade', 'term'].some(
+      (key) =>
+        key in value &&
+        value[key as keyof ConfigRecord] !== draft[key as keyof ConfigRecord]
+    )
+    setDraft({
+      ...draft,
+      ...value,
+      ...(changed
+        ? {
+            textbookId: undefined,
+            textbookName: undefined,
+            textbookStatus: value.stage === '高中' ? undefined : '未启用',
+          }
+        : {}),
+    })
   }
-  const choices=draft.stage==='高中'?[]:textbookChoices(draft)
+  const choices = draft.stage === '高中' ? [] : textbookChoices(draft)
   function submit() {
     try {
-      if(draft.stage!=='高中'&&(!draft.textbookName||!draft.textbookStatus))throw Error('请选择教材和教材状态。')
+      if (
+        draft.stage !== '高中' &&
+        (!draft.textbookName || !draft.textbookStatus)
+      )
+        throw Error('请选择教材和教材状态。')
       validateRecord(draft)
       if (
         !onSave({
           ...draft,
           version: draft.version.trim(),
-          textbookName: draft.stage==='高中'?undefined:draft.textbookName,
-          textbookStatus:draft.stage==='高中'?undefined:draft.textbookStatus,
+          textbookName: draft.stage === '高中' ? undefined : draft.textbookName,
+          textbookStatus:
+            draft.stage === '高中' ? undefined : draft.textbookStatus,
         })
       )
         setError('保存失败，请检查配置后重试。')
@@ -96,7 +117,7 @@ export function ConfigEditor({
           <MetisSelect
             aria-label="配置对象"
             value={draft.targetId}
-            disabled={!!current}
+            disabled
             options={schools.map((r) => ({
               label: r.name + '（' + r.id + '）',
               value: r.id,
@@ -150,15 +171,60 @@ export function ConfigEditor({
             />
           </>
         )}
-        {draft.stage==='高中'?<>
-        <label>教材版本</label>
-        <MetisSelect aria-label="教材版本" placeholder="请选择教材版本" showSearch optionFilterProp="label" value={draft.version||undefined} options={opts([...new Set([...textbookVersions,...(draft.version?[draft.version]:[])])])} onChange={version=>patch({version,edition:''})}/>
-        <label>版次</label>
-        <EditionYearPicker label="教材版次" value={draft.edition} onChange={edition=>patch({edition})} disabled={!draft.version}/>
-        </>:<>
-          <label>教材</label><MetisSelect aria-label="教材" placeholder="请选择教材" value={draft.textbookName} showSearch optionFilterProp="label" options={choices.map(c=>({label:c.name,value:c.name}))} onChange={name=>{const selected=choices.find(c=>c.name===name)!;patch({textbookName:name,version:selected.version,edition:selected.edition})}}/>
-          <label>教材状态</label><MetisSelect aria-label="教材状态" value={draft.textbookStatus??'已启用'} options={opts(['未启用','已启用'])} onChange={textbookStatus=>patch({textbookStatus})}/>
-        </>}
+        {draft.stage === '高中' ? (
+          <>
+            <label>教材版本</label>
+            <MetisSelect
+              aria-label="教材版本"
+              placeholder="请选择教材版本"
+              showSearch
+              optionFilterProp="label"
+              value={draft.version || undefined}
+              options={opts([
+                ...new Set([
+                  ...textbookVersions,
+                  ...(draft.version ? [draft.version] : []),
+                ]),
+              ])}
+              onChange={(version) => patch({ version, edition: '' })}
+            />
+            <label>版次</label>
+            <EditionYearPicker
+              label="教材版次"
+              value={draft.edition}
+              onChange={(edition) => patch({ edition })}
+              disabled={!draft.version}
+            />
+          </>
+        ) : (
+          <>
+            <label>教材</label>
+            <MetisSelect
+              aria-label="教材"
+              placeholder="请选择教材"
+              value={draft.textbookName}
+              showSearch
+              optionFilterProp="label"
+              options={choices.map((c) => ({ label: c.name, value: c.name }))}
+              onChange={(name) => {
+                const selected = choices.find((c) => c.name === name)!
+                patch({
+                  textbookId: selected.id,
+                  textbookName: name,
+                  version: selected.version,
+                  edition: selected.edition,
+                })
+              }}
+            />
+            <label>教材状态</label>
+            <MetisSelect
+              aria-label="教材状态"
+              value={draft.textbookStatus ?? '已启用'}
+              options={opts(['未启用', '已启用'])}
+              onChange={(textbookStatus) => patch({ textbookStatus })}
+            />
+          </>
+        )}
         {error && (
           <p role="alert" className="config-error">
             {error}

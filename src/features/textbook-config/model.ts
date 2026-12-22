@@ -10,6 +10,7 @@ export interface ConfigRecord {
   term: string
   version: string
   edition: string
+  textbookId?: string
   textbookStatus?: '已启用' | '未启用'
   textbookName?: string
   enabled: boolean
@@ -19,6 +20,7 @@ export const regions = [
   { id: 'demo-haidian', name: '北京市海淀区（演示）' },
 ]
 export const schools = [
+  { id: '5033955', name: '示例学校', regionId: '110105' },
   { id: 'demo-school-a', name: '朝阳区示例学校一', regionId: '110105' },
   { id: 'demo-school-b', name: '朝阳区示例学校二', regionId: '110105' },
 ]
@@ -30,8 +32,34 @@ export const grades: Record<Stage, string[]> = {
 }
 const key = 'textbook-config-demo.v1'
 export const sampleRecords: ConfigRecord[] = [
-  {id:'screenshot-primary-1',scope:'region',targetId:'110105',year:'2025-2026',stage:'小学',subject:'语文',grade:'一年级',term:'下学期',version:'统编版',edition:'2024',textbookName:'统编版(2024) 一年级下册(1001137)',enabled:true},
-  {id:'screenshot-primary-2',scope:'region',targetId:'110105',year:'2025-2026',stage:'小学',subject:'语文',grade:'二年级',term:'下学期',version:'统编版',edition:'2021',textbookName:'统编版(2021) 二年级下册(1000436)',enabled:true},
+  {
+    id: 'screenshot-primary-1',
+    scope: 'region',
+    targetId: '110105',
+    year: '2025-2026',
+    stage: '小学',
+    subject: '语文',
+    grade: '一年级',
+    term: '下学期',
+    version: '统编版',
+    edition: '2024',
+    textbookName: '统编版(2024) 一年级下册(1001137)',
+    enabled: true,
+  },
+  {
+    id: 'screenshot-primary-2',
+    scope: 'region',
+    targetId: '110105',
+    year: '2025-2026',
+    stage: '小学',
+    subject: '语文',
+    grade: '二年级',
+    term: '下学期',
+    version: '统编版',
+    edition: '2021',
+    textbookName: '统编版(2021) 二年级下册(1000436)',
+    enabled: true,
+  },
   {
     id: 'r-math',
     scope: 'region',
@@ -112,11 +140,15 @@ export function loadConfigs(): ConfigRecord[] {
   )
     throw Error('配置数据读取失败，请检查浏览器保存数据。')
   for (const row of data) {
-    if(row.stage !== '高中' && !row.textbookStatus) row.textbookStatus='已启用'
-    if (row.scope === 'region' && row.targetId === '10010') row.targetId = '110105'
+    if (row.stage !== '高中' && !row.textbookStatus)
+      row.textbookStatus = '已启用'
+    if (row.scope === 'region' && row.targetId === '10010')
+      row.targetId = '110105'
   }
-  for (const row of sampleRecords.filter(r => r.id.startsWith('screenshot-'))) {
-    if (!data.some(r => r.id === row.id)) data.push(structuredClone(row))
+  for (const row of sampleRecords.filter((r) =>
+    r.id.startsWith('screenshot-')
+  )) {
+    if (!data.some((r) => r.id === row.id)) data.push(structuredClone(row))
   }
   return data
 }
@@ -179,7 +211,11 @@ export function upsertConfigs(
         r.targetId === row.targetId &&
         dimension(r) === dimension(row)
     )
-    if (existingId >= 0 && matchingDimension >= 0 && existingId !== matchingDimension) {
+    if (
+      existingId >= 0 &&
+      matchingDimension >= 0 &&
+      existingId !== matchingDimension
+    ) {
       throw Error('目标范围已有教材配置，请编辑对应记录。')
     }
     const i = existingId >= 0 ? existingId : matchingDimension

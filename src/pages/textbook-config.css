@@ -292,4 +292,56 @@
   min-width: min(100%, 350px);
 }
 
-@media(max-width:700px){.config-filter-row .config-target-search:has(.region-selector){flex-basis:100%;min-width:0}.region-selector>div{min-width:90px}}
+@media (max-width: 700px) {
+  .config-filter-row .config-target-search:has(.region-selector) {
+    flex-basis: 100%;
+    min-width: 0;
+  }
+  .region-selector > div {
+    min-width: 90px;
+  }
+}
+
+.school-context {
+  margin: 20px 24px 0;
+  padding: 18px 22px;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  flex-wrap: wrap;
+}
+.school-context > div {
+  width: 350px;
+  max-width: 100%;
+}
+.school-context label {
+  font-size: 14px;
+}
+.school-context > span {
+  font-size: 12px;
+  color: #8591a3;
+}
+.school-select-empty {
+  margin: 20px 24px;
+  padding: 60px 20px;
+  text-align: center;
+}
+.school-select-empty h2 {
+  font-size: 16px;
+  color: #75859b;
+  margin-bottom: 16px;
+}
+.school-select-empty a {
+  color: #1890ff;
+  font-size: 13px;
+}
+
+.school-workspace {
+  display: flex;
+  flex-direction: column;
+}
+.school-workspace > .global-header {
+  order: -1;
+}
+
+.school-workspace>.config-page{width:100%}
