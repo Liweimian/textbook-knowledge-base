@@ -280,7 +280,7 @@
 }
 .region-selector > div {
   flex: 1;
-  min-width: 135px;
+  min-width: 105px;
 }
 .region-hint {
   width: 100%;
@@ -288,6 +288,8 @@
   color: #8591a3;
 }
 .config-filter-row .config-target-search:has(.region-selector) {
-  flex: 4;
-  min-width: min(100%, 520px);
+  flex: 0 1 390px;
+  min-width: min(100%, 350px);
 }
+
+@media(max-width:700px){.config-filter-row .config-target-search:has(.region-selector){flex-basis:100%;min-width:0}.region-selector>div{min-width:90px}}

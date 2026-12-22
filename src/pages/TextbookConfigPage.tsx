@@ -83,7 +83,7 @@ export function TextbookConfigPage({ scope }: { scope: 'region' | 'school' }) {
       r.stage === applied.stage &&
       (!applied.subject || r.subject === applied.subject) &&
       (!applied.grade || r.grade === applied.grade) &&
-      (!applied.term || r.term === applied.term)
+      (applied.stage === '高中' || !applied.term || r.term === applied.term)
   )
   function persist(next: ConfigRecord[], text: string) {
     try {
@@ -250,11 +250,14 @@ export function TextbookConfigPage({ scope }: { scope: 'region' | 'school' }) {
                     onChange={setGrade}
                   />
                 </div>
+              </>
+            )}
                 <div>
                   <label>学期</label>
                   <MetisSelect
                     aria-label="学期筛选"
-                    value={term}
+                    value={stage === '高中' ? '' : term}
+                    disabled={stage === '高中'}
                     options={[
                       { label: '全部学期', value: '' },
                       ...options(['全年', '上学期', '下学期']),
@@ -262,8 +265,6 @@ export function TextbookConfigPage({ scope }: { scope: 'region' | 'school' }) {
                     onChange={setTerm}
                   />
                 </div>
-              </>
-            )}
             <MetisButton type="primary" icon={<Search size={15}/>} onClick={()=>setApplied({query,term,year,stage,subject,grade,filterTarget})}>搜索</MetisButton>
             <MetisButton
               type="text"
