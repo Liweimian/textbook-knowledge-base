@@ -60,10 +60,10 @@ export function validateBook(book: Book, data: CatalogData): string | null {
     return '请选择与当前学段、学科一致的教材版本。'
   }
   if (book.stage === '高中') {
-    if (!book.courseType || !courseTypes.includes(book.courseType)) return '请选择课程类型。'
+    if (!book.courseType || !courseTypes.includes(book.courseType)) return '请选择教材类型。'
     if (!hasText(book.volume)) return '请填写册数，如必修第一册、选择性必修第二册或选修1-1。'
-    if (book.courseType === '必修' ? !book.volume.startsWith('必修') : !/^(选择性必修|选修)/.test(book.volume)) return '册数须填写完整名称，并与课程类型一致。'
-    if (book.grade || book.term) return '高中分册请按课程类型与册名保存。'
+    if (book.courseType === '必修' ? !book.volume.startsWith('必修') : !/^(选择性必修|选修)/.test(book.volume)) return '册数须填写完整名称，并与教材类型一致。'
+    if (book.grade || book.term) return '高中分册请按教材类型与册名保存。'
   } else if (!hasText(book.grade) || !book.term || !terms.includes(book.term)) {
     return '请选择年级和上下册。'
   }

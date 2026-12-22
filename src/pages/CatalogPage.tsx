@@ -23,7 +23,7 @@ function Header({onHelp}:{onHelp:()=>void}){
 }
 function Help({onClose}:{onClose:()=>void}){
   return <MetisDialog open title="教材目录使用说明" cancelText="关闭" showOk={false} onCancel={onClose} width={500}>
-    <div className="help-content"><h3><GraduationCap size={18}/>按学段建册</h3><p>小学、初中选择年级与上下册。高中选择课程类型和册名，也可以填写旧版教材的「1-1」等编号。「详细信息」可通过 Excel 模板导入章、节。</p>
+    <div className="help-content"><h3><GraduationCap size={18}/>按学段建册</h3><p>小学、初中选择年级与上下册。高中选择教材类型和册名，也可以填写旧版教材的「1-1」等编号。「详细信息」可通过 Excel 模板导入章、节。</p>
       <h3><LibraryBig size={18}/>维护目录</h3><p>在左侧选择教材可维护全册目录，选择章、节可查看基本信息及关联资源。版本内的必修教材按册序展示，选择性必修与选修可以调整展示顺序。</p>
       <h3><Layers3 size={18}/>目录与进度</h3><p>教材目录描述章节和知识点的对应关系。判断教学进度还需要学校、班级的实际教学记录。本地原型使用示例数据，编辑保存在当前浏览器。</p>
     </div></MetisDialog>

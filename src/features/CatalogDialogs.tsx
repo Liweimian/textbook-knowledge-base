@@ -184,7 +184,7 @@ function BookEditor({ target, stage: initialStage, subject: initialSubject, data
         </div>
       </Field>
       {isHigh ? <>
-        <Field id="book-type" label="课程类型" required>
+        <Field id="book-type" label="教材类型" required>
           <MetisSelect id="book-type" aria-required value={courseType} options={optionsFor(courseTypes)} onChange={setType} />
         </Field>
         <Field id="book-volume" label="册数" required>

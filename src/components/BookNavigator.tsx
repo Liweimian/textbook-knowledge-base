@@ -31,7 +31,7 @@ export function BookNavigator(p:Props){
     <div className="tree-controls"><div className="tree-filters">
       <MetisCascader aria-label="学段学科" allowClear={false} value={[p.stage,p.subject]} options={stages.map(stage=>({label:stage,value:stage,children:opts(subjectsByStage[stage])}))} onChange={v=>{if(v?.length===2)p.onContext(v[0] as Stage,String(v[1]))}}/>
       <MetisSelect aria-label="教材版本筛选" value={p.selectedEdition} options={[{label:'全部版本',value:''},...p.editions.map(e=>({label:editionTitle(e),value:e.id}))]} onChange={p.onEdition}/>
-      <MetisSelect aria-label={p.stage==='高中'?'课程类型筛选':'年级筛选'} value={p.category} options={[{label:p.stage==='高中'?'全部类型':'全部年级',value:''},...opts(p.categories)]} onChange={p.onCategory}/>
+      <MetisSelect aria-label={p.stage==='高中'?'教材类型筛选':'年级筛选'} value={p.category} options={[{label:p.stage==='高中'?'全部类型':'全部年级',value:''},...opts(p.categories)]} onChange={p.onCategory}/>
     </div><MetisInput placeholder="搜索版本、分册或章节" aria-label="搜索目录" value={p.search} allowClear prefix={<Search size={15}/>} onChange={e=>p.onSearch(e.target.value)}/>
     <div className="tree-actions"><button onClick={p.onExpandAll} disabled={!allIds.length}>{all?<ChevronsDownUp size={14}/>:<ChevronsUpDown size={14}/ >}{all?'全部收起':'全部展开'}</button><button onClick={p.onSort} disabled={p.sortDisabled}><ListOrdered size={14}/>排序</button><MetisButton type="primary" size="s" icon={<Plus size={14}/>} onClick={()=>p.onEdit({kind:'book',editionId:p.selectedEdition||p.groups.find(g=>g.books.some(b=>b.id===p.selected?.bookId))?.edition.id})}>新建教材</MetisButton></div></div>
     <div className="catalog-tree">{p.groups.map(g=><div key={g.edition.id}>
