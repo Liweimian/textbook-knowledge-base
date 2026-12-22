@@ -1,0 +1,13 @@
+.outline-import { display: grid; gap: 9px; min-width: 0; }
+.outline-import-heading, .outline-file-actions, .outline-file-info { display: flex; gap: 9px; align-items: center; }
+.outline-import-heading { justify-content: space-between; }
+.outline-import-heading strong { font-size: 13px; font-weight: 600; }
+.outline-import-heading button, .outline-file-info button { background: none; border: 0; cursor: pointer; color: #3168cc; font: inherit; font-size: 13px; padding: 2px 0; }
+.outline-file-pick { display: inline-flex; align-items: center; gap: 6px; padding: 5px 11px; background: #fff; border: 1px solid #d8dce3; border-radius: 6px; font: inherit; font-size: 13px; cursor: pointer; }
+.outline-file-pick:hover { border-color: #3978e0; color: #3159a8; }
+.outline-file-info { padding: 6px 10px; color: #38537c; font-size: 13px; border-radius: 5px; background: #f1f5fb; }
+.outline-file-info span { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.outline-file-info svg { flex-shrink: 0; }
+.outline-import p, .outline-file-actions > span { margin: 0; font-size: 12px; line-height: 1.55; color: #6b7584; }
+.outline-import .outline-file-error { color: #b53732; }
+.outline-import .outline-file-ready { color: #237552; }

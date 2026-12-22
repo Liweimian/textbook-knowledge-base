@@ -1,0 +1,73 @@
+.catalog-order-heading {
+  color: #273746;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.catalog-order-caption {
+  margin: 8px 0 18px;
+  color: #657180;
+  font-size: 13px;
+  line-height: 1.7;
+}
+
+.catalog-order-groups {
+  max-height: min(52vh, 480px);
+  overflow: auto;
+  overscroll-behavior: contain;
+}
+
+.catalog-order-group + .catalog-order-group {
+  margin-top: 16px;
+}
+
+.catalog-order-group h3 {
+  margin: 0 0 7px;
+  color: #42566d;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.catalog-order-group ol {
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
+  border: 1px solid #dfe5ec;
+  border-radius: 6px;
+  list-style: none;
+}
+
+.catalog-order-group li {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 6px 10px;
+  min-height: 38px;
+  color: #283746;
+}
+
+.catalog-order-group li + li {
+  border-top: 1px solid #edf0f4;
+}
+
+.catalog-order-position {
+  min-width: 18px;
+  color: #778495;
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+  text-align: center;
+}
+
+.catalog-order-title {
+  flex: 1;
+  overflow-wrap: anywhere;
+}
+
+.catalog-order-actions {
+  display: inline-flex;
+  gap: 4px;
+}
+
+.catalog-order-actions button:not(:disabled) {
+  color: #3169bd;
+}
