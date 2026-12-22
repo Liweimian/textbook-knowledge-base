@@ -20,6 +20,10 @@ import {
   years,
   type ConfigRecord,
 } from '../features/textbook-config/model'
+import {
+  RegionSelector,
+  isRegionInSelection,
+} from '../features/textbook-config/RegionSelector'
 import { stages, subjectsByStage, type Stage } from '../types'
 import './textbook-config.css'
 const options = (values: readonly string[]) =>
@@ -57,7 +61,9 @@ export function TextbookConfigPage({ scope }: { scope: 'region' | 'school' }) {
   const matchesTarget = (id: string) => {
     const t = targets.find((t) => t.id === id)
     return (
-      (!filterTarget || filterTarget === id) &&
+      (isSchool
+        ? !filterTarget || filterTarget === id
+        : isRegionInSelection(id, filterTarget)) &&
       (!query ||
         [id, t?.name].join(' ').toLowerCase().includes(query.toLowerCase()))
     )
@@ -171,24 +177,32 @@ export function TextbookConfigPage({ scope }: { scope: 'region' | 'school' }) {
           </div>
         </div>
         <div className="config-demo">
-          朝阳区 110105 · 小学语文两条配置来自提供的截图，高中及学校配置为演示样例。
+          朝阳区 110105 ·
+          小学语文两条配置来自提供的截图，高中及学校配置为演示样例。
         </div>
         <section className="config-filters panel">
           <div className="config-filter-row">
             <div className="config-target-search">
-              <label htmlFor="config-target-query">
-                {isSchool ? '学校名称 / 编号' : '区域名称 / 编号'}
-              </label>
-              <MetisInput
-                id="config-target-query"
-                value={query}
-                allowClear
-                placeholder={
-                  isSchool ? '输入学校名称或编号' : '输入朝阳区或 110105'
-                }
-                prefix={<Search size={15} />}
-                onChange={(e) => setQuery(e.target.value)}
-              />
+              <label>{isSchool ? '学校名称 / 编号' : '区域'}</label>
+              {isSchool ? (
+                <MetisInput
+                  id="config-target-query"
+                  value={query}
+                  allowClear
+                  placeholder="输入学校名称或编号"
+                  prefix={<Search size={15} />}
+                  onChange={(e) => setQuery(e.target.value)}
+                />
+              ) : (
+                <RegionSelector
+                  value={filterTarget}
+                  allowParent
+                  onChange={(id) => {
+                    setFilterTarget(id)
+                    setQuery('')
+                  }}
+                />
+              )}
             </div>
             <div>
               <label>学年</label>
@@ -395,7 +409,12 @@ export function TextbookConfigPage({ scope }: { scope: 'region' | 'school' }) {
                       </>
                     )}
                     <td>{r.subject}</td>
-                    <td>{stage === '高中' ? r.version : (r.textbookName ?? `${r.version}(${r.edition}) ${r.grade ?? ''}`)}</td>
+                    <td>
+                      {stage === '高中'
+                        ? r.version
+                        : r.textbookName ??
+                          `${r.version}(${r.edition}) ${r.grade ?? ''}`}
+                    </td>
                     <td>{r.edition}</td>
                     {isSchool && (
                       <td>

@@ -11,6 +11,7 @@ import {
   years,
   type ConfigRecord,
 } from './model'
+import { RegionSelector } from './RegionSelector'
 const opts = (items: readonly string[]) =>
   items.map((value) => ({ label: value, value }))
 export function ConfigEditor({
@@ -52,7 +53,21 @@ export function ConfigEditor({
   function submit() {
     try {
       validateRecord(draft)
-      if (!onSave({ ...draft, version: draft.version.trim(), textbookName: current && draft.version === current.version && draft.edition === current.edition && draft.grade === current.grade && draft.term === current.term && draft.stage === current.stage ? current.textbookName : undefined }))
+      if (
+        !onSave({
+          ...draft,
+          version: draft.version.trim(),
+          textbookName:
+            current &&
+            draft.version === current.version &&
+            draft.edition === current.edition &&
+            draft.grade === current.grade &&
+            draft.term === current.term &&
+            draft.stage === current.stage
+              ? current.textbookName
+              : undefined,
+        })
+      )
         setError('保存失败，请检查配置后重试。')
     } catch (e) {
       setError(e instanceof Error ? e.message : '保存失败')
@@ -62,7 +77,7 @@ export function ConfigEditor({
     <MetisDialog
       open
       title={(current ? '编辑' : '新增') + '教材配置'}
-      width={490}
+      width={700}
       okText="保存"
       cancelText="取消"
       onCancel={onClose}
@@ -71,16 +86,24 @@ export function ConfigEditor({
     >
       <div className="config-form">
         <label>{scope === 'region' ? '区域' : '学校'}</label>
-        <MetisSelect
-          aria-label="配置对象"
-          value={draft.targetId}
-          disabled={!!current}
-          options={(scope === 'region' ? regions : schools).map((r) => ({
-            label: r.name + ' · ' + r.id,
-            value: r.id,
-          }))}
-          onChange={(targetId) => patch({ targetId })}
-        />
+        {scope === 'region' ? (
+          <RegionSelector
+            value={draft.targetId}
+            disabled={!!current}
+            onChange={(targetId) => patch({ targetId })}
+          />
+        ) : (
+          <MetisSelect
+            aria-label="配置对象"
+            value={draft.targetId}
+            disabled={!!current}
+            options={schools.map((r) => ({
+              label: r.name + '（' + r.id + '）',
+              value: r.id,
+            }))}
+            onChange={(targetId) => patch({ targetId })}
+          />
+        )}
         <label>学年</label>
         <MetisSelect
           aria-label="配置学年"

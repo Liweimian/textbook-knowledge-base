@@ -271,3 +271,23 @@
     grid-template-columns: 65px minmax(0, 1fr);
   }
 }
+
+.region-selector {
+  display: flex;
+  gap: 8px;
+  min-width: 0;
+  flex-wrap: wrap;
+}
+.region-selector > div {
+  flex: 1;
+  min-width: 135px;
+}
+.region-hint {
+  width: 100%;
+  font-size: 12px;
+  color: #8591a3;
+}
+.config-filter-row .config-target-search:has(.region-selector) {
+  flex: 4;
+  min-width: min(100%, 520px);
+}
