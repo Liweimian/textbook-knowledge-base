@@ -1,3 +1,4 @@
+import {EditionYearPicker,textbookVersions} from '../components/EditionYearPicker'
 import { useId, useState, type ReactNode } from 'react'
 import { MetisDialog } from '@yuanfudao/metis-web-component/dist/MetisDialog'
 import { MetisInput } from '@yuanfudao/metis-web-component/dist/MetisInput'
@@ -63,8 +64,7 @@ function EditionFields({ draft, setDraft }: {
           onChange={e => setDraft({ ...draft, name: e.target.value })} />
       </Field>
       <Field id="edition-year" label="版次">
-        <MetisInput id="edition-year" value={draft.year} inputMode="numeric" maxLength={4} placeholder="如：2015"
-          onChange={e => setDraft({ ...draft, year: e.target.value })} />
+        <EditionYearPicker id="edition-year" value={draft.year} onChange={year=>setDraft({...draft,year})}/>
       </Field>
     </div>
   )
@@ -176,7 +176,7 @@ function BookEditor({ target, stage: initialStage, subject: initialSubject, data
       <Field id="book-edition" label="教材版本" required>
         <div className="catalog-version-inputs">
           <MetisSelect id="book-edition" value={selectedName} aria-required options={[
-            ...optionsFor([...new Set(editions.map(item => item.name))]),
+            ...optionsFor([...new Set([...textbookVersions,...editions.map(item => item.name)])]),
             {label: '＋ 新增版本名称', value: newEditionValue},
           ]} onChange={name => { setSelectedName(name); setYear(editions.find(e => e.name === name)?.year.toString() ?? '') }} />
           {selectedName === newEditionValue && <MetisInput id="book-new-edition" aria-label="新版本名称" aria-required maxLength={60}
@@ -200,8 +200,7 @@ function BookEditor({ target, stage: initialStage, subject: initialSubject, data
         </Field>
       </>}
       <Field id="book-year" label="版次" required>
-        <MetisInput id="book-year" aria-required value={year} inputMode="numeric" maxLength={4} placeholder="请输入四位年份"
-          onChange={e => setYear(e.target.value)} />
+        <EditionYearPicker id="book-year" value={year} onChange={setYear}/>
       </Field>
       {!current && <OutlineImport onChange={setUpload} />}
     </Dialog>

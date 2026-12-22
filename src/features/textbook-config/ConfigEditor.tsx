@@ -1,3 +1,4 @@
+import {EditionYearPicker,textbookVersions} from '../../components/EditionYearPicker'
 import { MetisDialog } from '@yuanfudao/metis-web-component/dist/MetisDialog'
 import { MetisInput } from '@yuanfudao/metis-web-component/dist/MetisInput'
 import { MetisSelect } from '@yuanfudao/metis-web-component/dist/MetisSelect'
@@ -151,21 +152,9 @@ export function ConfigEditor({
           </>
         )}
         <label>教材版本</label>
-        <MetisInput
-          aria-label="教材版本"
-          placeholder="如：人教A版"
-          value={draft.version}
-          onChange={(e) => patch({ version: e.target.value })}
-          maxLength={60}
-        />
+        <MetisSelect aria-label="教材版本" placeholder="请选择教材版本" showSearch optionFilterProp="label" value={draft.version||undefined} options={opts([...new Set([...textbookVersions,...(draft.version?[draft.version]:[])])])} onChange={version=>patch({version,edition:''})}/>
         <label>版次</label>
-        <MetisInput
-          aria-label="教材版次"
-          placeholder="如：2019"
-          maxLength={4}
-          value={draft.edition}
-          onChange={(e) => patch({ edition: e.target.value })}
-        />
+        <EditionYearPicker label="教材版次" value={draft.edition} onChange={edition=>patch({edition})} disabled={!draft.version}/>
         {error && (
           <p role="alert" className="config-error">
             {error}

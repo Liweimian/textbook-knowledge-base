@@ -176,10 +176,6 @@ export function TextbookConfigPage({ scope }: { scope: 'region' | 'school' }) {
             </a>
           </div>
         </div>
-        <div className="config-demo">
-          朝阳区 110105 ·
-          小学语文两条配置来自提供的截图，高中及学校配置为演示样例。
-        </div>
         <section className="config-filters panel">
           <div className="config-filter-row">
             <div className="config-target-search">
@@ -281,34 +277,7 @@ export function TextbookConfigPage({ scope }: { scope: 'region' | 'school' }) {
               重置
             </MetisButton>
           </div>
-          <div className="config-targets">
-            <span>{isSchool ? '学校' : '区域'}</span>
-            <button
-              className={!filterTarget ? 'active' : ''}
-              onClick={() => setFilterTarget('')}
-            >
-              全部
-            </button>
-            {targets.map((t) => (
-              <button
-                key={t.id}
-                className={filterTarget === t.id ? 'active' : ''}
-                onClick={() => {
-                  setFilterTarget(t.id)
-                  setQuery('')
-                }}
-              >
-                {t.name.replace('（演示）', '')}
-                <small>{t.id}</small>
-              </button>
-            ))}
-          </div>
         </section>
-        {isSchool && (
-          <div className="config-rule">
-            学校已配置的科目优先使用学校版本，未配置时使用所在区域版本。停用或删除学校配置后恢复区域版本。
-          </div>
-        )}
         <section className="config-results panel">
           <div className="config-result-bar">
             <div className="config-view">
