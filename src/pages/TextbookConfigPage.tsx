@@ -49,6 +49,7 @@ export function TextbookConfigPage({ scope }: { scope: 'region' | 'school' }) {
   const [subject, setSubject] = useState('')
   const [grade, setGrade] = useState('')
   const [filterTarget, setFilterTarget] = useState('')
+  const [applied, setApplied] = useState({query:'',term:'',year:years[0],stage:'高中' as Stage,subject:'',grade:'',filterTarget:''})
   const [view, setView] = useState('effective')
   const [editor, setEditor] = useState<{ record?: ConfigRecord } | null>(null)
   const [importing, setImporting] = useState(false)
@@ -62,10 +63,10 @@ export function TextbookConfigPage({ scope }: { scope: 'region' | 'school' }) {
     const t = targets.find((t) => t.id === id)
     return (
       (isSchool
-        ? !filterTarget || filterTarget === id
-        : isRegionInSelection(id, filterTarget)) &&
-      (!query ||
-        [id, t?.name].join(' ').toLowerCase().includes(query.toLowerCase()))
+        ? !applied.filterTarget || applied.filterTarget === id
+        : isRegionInSelection(id, applied.filterTarget)) &&
+      (!applied.query ||
+        [id, t?.name].join(' ').toLowerCase().includes(applied.query.toLowerCase()))
     )
   }
   const own = records
@@ -78,11 +79,11 @@ export function TextbookConfigPage({ scope }: { scope: 'region' | 'school' }) {
   const rows = allRows.filter(
     (r) =>
       matchesTarget(r.schoolId ?? r.targetId) &&
-      r.year === year &&
-      r.stage === stage &&
-      (!subject || r.subject === subject) &&
-      (!grade || r.grade === grade) &&
-      (!term || r.term === term)
+      r.year === applied.year &&
+      r.stage === applied.stage &&
+      (!applied.subject || r.subject === applied.subject) &&
+      (!applied.grade || r.grade === applied.grade) &&
+      (!applied.term || r.term === applied.term)
   )
   function persist(next: ConfigRecord[], text: string) {
     try {
@@ -263,6 +264,7 @@ export function TextbookConfigPage({ scope }: { scope: 'region' | 'school' }) {
                 </div>
               </>
             )}
+            <MetisButton type="primary" icon={<Search size={15}/>} onClick={()=>setApplied({query,term,year,stage,subject,grade,filterTarget})}>搜索</MetisButton>
             <MetisButton
               type="text"
               onClick={() => {
@@ -272,6 +274,7 @@ export function TextbookConfigPage({ scope }: { scope: 'region' | 'school' }) {
                 setGrade('')
                 setTerm('')
                 setYear(years[0])
+                setApplied({query:'',term:'',year:years[0],stage,subject:'',grade:'',filterTarget:''})
               }}
             >
               重置
@@ -348,14 +351,14 @@ export function TextbookConfigPage({ scope }: { scope: 'region' | 'school' }) {
                   <th>{isSchool ? '学校' : '区域'}</th>
                   <th>学年</th>
                   <th>学段</th>
-                  {stage !== '高中' && (
+                  {applied.stage !== '高中' && (
                     <>
                       <th>年级</th>
                       <th>学期</th>
                     </>
                   )}
                   <th>科目</th>
-                  <th>{stage === '高中' ? '教材版本' : '教材'}</th>
+                  <th>{applied.stage === '高中' ? '教材版本' : '教材'}</th>
                   <th>版次</th>
                   {isSchool && <th>生效来源</th>}
                   <th>状态</th>
@@ -371,7 +374,7 @@ export function TextbookConfigPage({ scope }: { scope: 'region' | 'school' }) {
                     </td>
                     <td>{r.year}</td>
                     <td>{r.stage}</td>
-                    {stage !== '高中' && (
+                    {applied.stage !== '高中' && (
                       <>
                         <td>{r.grade}</td>
                         <td>{r.term}</td>
@@ -379,7 +382,7 @@ export function TextbookConfigPage({ scope }: { scope: 'region' | 'school' }) {
                     )}
                     <td>{r.subject}</td>
                     <td>
-                      {stage === '高中'
+                      {applied.stage === '高中'
                         ? r.version
                         : r.textbookName ??
                           `${r.version}(${r.edition}) ${r.grade ?? ''}`}
@@ -465,6 +468,7 @@ export function TextbookConfigPage({ scope }: { scope: 'region' | 'school' }) {
                     setSubject('')
                     setGrade('')
                     setTerm('')
+                    setApplied({...applied,query:'',filterTarget:'',subject:'',grade:'',term:''})
                   }}
                 >
                   清除筛选
