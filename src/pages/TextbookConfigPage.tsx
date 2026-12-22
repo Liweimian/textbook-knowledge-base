@@ -11,6 +11,7 @@ import {
 } from '../features/textbook-config/ConfigImport'
 import {
   effectiveRecords,
+  textbookMetadata,
   grades,
   loadConfigs,
   regions,
@@ -390,18 +391,15 @@ function ConfigWorkspace({
                   <th>{isSchool ? '学校' : '区域'}</th>
                   <th>学年</th>
                   <th>学段</th>
-                  {applied.stage !== '高中' && (
-                    <>
-                      <th>年级</th>
-                      <th>学期</th>
-                    </>
-                  )}
+                  <th>学期</th>
+                  <th>年级</th>
                   <th>科目</th>
-                  <th>{applied.stage === '高中' ? '教材版本' : '教材'}</th>
+                  <th>教材版本</th>
                   <th>版次</th>
+                  <th>教材名称</th>
                   {isSchool && <th>生效来源</th>}
                   <th>状态</th>
-                  {applied.stage !== '高中' && <th>教材状态</th>}
+                  <th>教材状态</th>
                   <th>操作</th>
                 </tr>
               </thead>
@@ -414,20 +412,12 @@ function ConfigWorkspace({
                     </td>
                     <td>{r.year}</td>
                     <td>{r.stage}</td>
-                    {applied.stage !== '高中' && (
-                      <>
-                        <td>{r.grade}</td>
-                        <td>{r.term}</td>
-                      </>
-                    )}
+                    <td>{r.stage==='高中'?'':r.term}</td>
+                    <td>{r.stage==='高中'?'':r.grade}</td>
                     <td>{r.subject}</td>
-                    <td>
-                      {applied.stage === '高中'
-                        ? r.version
-                        : r.textbookName ??
-                          `${r.version}(${r.edition}) ${r.grade ?? ''}`}
-                    </td>
-                    <td>{r.edition}</td>
+                    <td>{textbookMetadata(r).version}</td>
+                    <td>{textbookMetadata(r).edition}</td>
+                    <td>{textbookMetadata(r).name}</td>
                     {isSchool && (
                       <td>
                         <span
@@ -454,9 +444,7 @@ function ConfigWorkspace({
                         {r.enabled ? '生效' : '已停用'}
                       </span>
                     </td>
-                    {applied.stage !== '高中' && (
-                      <td>{r.textbookStatus ?? '已启用'}</td>
-                    )}
+                    <td>{r.stage==='高中'?'':r.textbookStatus??'已启用'}</td>
                     <td>
                       <div className="config-row-actions">
                         <button onClick={() => edit(r)}>

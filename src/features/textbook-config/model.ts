@@ -240,3 +240,10 @@ export function effectiveRecords(records: ConfigRecord[], schoolId: string) {
     map.set(dimension(r), { ...r, schoolId, source: '学校配置' })
   return [...map.values()]
 }
+
+export function textbookMetadata(record:ConfigRecord){
+  if(record.stage==='高中')return {name:'',version:record.version,edition:record.edition}
+  const name=record.textbookName??`${record.version}(${record.edition}) ${record.grade??''}`
+  const match=/^(.+?)[（(](\d{4})[）)]/.exec(name)
+  return {name,version:match?.[1].trim()??record.version,edition:match?.[2]??record.edition}
+}
