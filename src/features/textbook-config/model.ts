@@ -10,6 +10,7 @@ export interface ConfigRecord {
   term: string
   version: string
   edition: string
+  textbookStatus?: '已启用' | '未启用'
   textbookName?: string
   enabled: boolean
 }
@@ -111,6 +112,7 @@ export function loadConfigs(): ConfigRecord[] {
   )
     throw Error('配置数据读取失败，请检查浏览器保存数据。')
   for (const row of data) {
+    if(row.stage !== '高中' && !row.textbookStatus) row.textbookStatus='已启用'
     if (row.scope === 'region' && row.targetId === '10010') row.targetId = '110105'
   }
   for (const row of sampleRecords.filter(r => r.id.startsWith('screenshot-'))) {

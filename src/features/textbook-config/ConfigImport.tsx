@@ -13,6 +13,8 @@ const headers = [
   '版次',
   '年级',
   '学期',
+  '教材',
+  '教材状态',
 ]
 export function downloadConfigTemplate(scope: 'region' | 'school') {
   const sheet = utils.aoa_to_sheet([
@@ -26,6 +28,8 @@ export function downloadConfigTemplate(scope: 'region' | 'school') {
       '2019',
       '',
       '全年',
+      '',
+      '',
     ],
   ])
   sheet['!cols'] = headers.map(() => ({ wch: 20 }))
@@ -86,10 +90,13 @@ export function ConfigImport({
             edition,
             grade,
             term,
+            textbookName,
+            textbookStatus,
           ] = cols
           if (!stages.includes(stage as Stage))
             throw Error('学段应为小学、初中或高中。')
           if (stage === '高中' && grade) throw Error('高中配置请清空年级列。')
+          if(stage!=='高中'&&(!textbookName||!['已启用','未启用'].includes(textbookStatus)))throw Error('小学、初中请填写教材及教材状态（已启用/未启用）。')
           const r: ConfigRecord = {
             id: crypto.randomUUID(),
             scope,
@@ -102,6 +109,8 @@ export function ConfigImport({
             grade: grade || undefined,
             term: term || '全年',
             enabled: true,
+            textbookName:stage==='高中'?undefined:textbookName,
+            textbookStatus:stage==='高中'?undefined:textbookStatus as '已启用'|'未启用',
           }
           validateRecord(r)
           parsed.push(r)

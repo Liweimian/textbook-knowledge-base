@@ -361,7 +361,7 @@ export function TextbookConfigPage({ scope }: { scope: 'region' | 'school' }) {
                   <th>{applied.stage === '高中' ? '教材版本' : '教材'}</th>
                   <th>版次</th>
                   {isSchool && <th>生效来源</th>}
-                  <th>状态</th>
+                  <th>状态</th>{applied.stage!=='高中'&&<th>教材状态</th>}
                   <th>操作</th>
                 </tr>
               </thead>
@@ -414,6 +414,7 @@ export function TextbookConfigPage({ scope }: { scope: 'region' | 'school' }) {
                         {r.enabled ? '生效' : '已停用'}
                       </span>
                     </td>
+                    {applied.stage!=='高中'&&<td>{r.textbookStatus??'已启用'}</td>}
                     <td>
                       <div className="config-row-actions">
                         <button onClick={() => edit(r)}>
