@@ -114,7 +114,7 @@ function ConfigWorkspace({
       r.year === applied.year &&
       r.stage === applied.stage &&
       (!applied.subject || r.subject === applied.subject) &&
-      (!applied.grade || r.grade === applied.grade) &&
+      (applied.stage === '高中' || !applied.grade || r.grade === applied.grade) &&
       (applied.stage === '高中' || !applied.term || r.term === applied.term)
   )
   function persist(next: ConfigRecord[], text: string) {
@@ -247,22 +247,19 @@ function ConfigWorkspace({
                 onChange={setSubject}
               />
             </div>
-            {stage !== '高中' && (
-              <>
-                <div>
-                  <label>年级</label>
-                  <MetisSelect
-                    aria-label="年级筛选"
-                    value={grade}
-                    options={[
-                      { label: '全部年级', value: '' },
-                      ...options(grades[stage]),
-                    ]}
-                    onChange={setGrade}
-                  />
-                </div>
-              </>
-            )}
+            <div>
+              <label>年级</label>
+              <MetisSelect
+                aria-label="年级筛选"
+                value={stage === '高中' ? '' : grade}
+                disabled={stage === '高中'}
+                options={[
+                  { label: '全部年级', value: '' },
+                  ...options(grades[stage]),
+                ]}
+                onChange={setGrade}
+              />
+            </div>
             <div>
               <label>学期</label>
               <MetisSelect
