@@ -253,9 +253,9 @@ export function TextbookLibraryPage() {
               />
             </div>
             <div>
-              <label>册</label>
+              <label>册次</label>
               <MetisSelect
-                aria-label="教材库册"
+                aria-label="教材库册次"
                 value={volume}
                 options={[
                   { label: '全部册次', value: '' },
@@ -280,9 +280,10 @@ export function TextbookLibraryPage() {
                 onChange={(e) => setSource(e.target.value)}
               />
             </div>
-            <div>
+            <div className="library-offline-filter">
               <label>含下线</label>
               <MetisSwitch
+                style={{width:44, minWidth:44, justifySelf:'start'}}
                 aria-label="含下线"
                 checked={offline}
                 onChange={setOffline}
@@ -328,7 +329,7 @@ export function TextbookLibraryPage() {
                     '年级',
                     '教材版本',
                     '版次',
-                    '册',
+                    '册次',
                     '来源',
                     '状态',
                     '操作',
@@ -398,7 +399,7 @@ export function TextbookLibraryPage() {
               学科: detail.subject,
               教材版本: detail.version,
               版次: detail.year,
-              册: detail.volume,
+              册次: detail.volume,
               来源: detail.source,
               状态: detail.status,
             }).map(([label, value]) => (
