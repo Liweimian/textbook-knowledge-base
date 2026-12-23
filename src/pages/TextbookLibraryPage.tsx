@@ -1,26 +1,402 @@
-import {useState} from 'react'
-import {MetisSelect} from '@yuanfudao/metis-web-component/dist/MetisSelect'
-import {MetisInput} from '@yuanfudao/metis-web-component/dist/MetisInput'
-import {MetisButton} from '@yuanfudao/metis-web-component/dist/MetisButton'
-import {EditionYearPicker} from '../components/EditionYearPicker'
-import {loadCatalog,bookTitle,editionTitle} from '../services/catalog'
-import {stages,subjectsByStage,type Stage} from '../types'
-import {grades} from '../features/textbook-config/model'
+import { MetisButton } from '@yuanfudao/metis-web-component/dist/MetisButton'
+import { MetisDialog } from '@yuanfudao/metis-web-component/dist/MetisDialog'
+import { MetisInput } from '@yuanfudao/metis-web-component/dist/MetisInput'
+import { MetisSelect } from '@yuanfudao/metis-web-component/dist/MetisSelect'
+import { MetisSwitch } from '@yuanfudao/metis-web-component/dist/MetisSwitch'
+import { BookOpen } from 'lucide-react'
+import { useState } from 'react'
+import { EditionYearPicker } from '../components/EditionYearPicker'
+import { grades } from '../features/textbook-config/model'
+import { bookTitle, editionTitle, loadCatalog } from '../services/catalog'
+import { stages, subjectsByStage, type Stage } from '../types'
 import './textbook-config.css'
-const options=(values:readonly string[])=>values.map(value=>({label:value,value}))
-export function TextbookLibraryPage(){
- const [result]=useState(()=>{try{return {data:loadCatalog()}}catch(e){return {error:e instanceof Error?e.message:'读取失败'}}})
- const [stage,setStage]=useState<Stage>('高中');const [subject,setSubject]=useState('');const [grade,setGrade]=useState('');const [version,setVersion]=useState('');const [year,setYear]=useState('');const [keyword,setKeyword]=useState('');
- const [applied,setApplied]=useState({stage,subject,grade,version,year,keyword})
- const data=result.data;const editions=data?.editions.filter(e=>e.stage===stage&&(!subject||e.subject===subject))??[]
- const rows=data?.books.filter(b=>{const edition=data.editions.find(e=>e.id===b.editionId)!;return b.stage===applied.stage&&(!applied.subject||b.subject===applied.subject)&&(!applied.grade||b.grade===applied.grade)&&(!applied.version||edition.name===applied.version)&&(!applied.year||String(edition.year)===applied.year)&&(!applied.keyword||(editionTitle(edition)+bookTitle(b)+b.id).includes(applied.keyword))})??[]
- function reset(){setSubject('');setGrade('');setVersion('');setYear('');setKeyword('');setApplied({stage,subject:'',grade:'',version:'',year:'',keyword:''})}
- return <><header className="global-header"><div className="global-inner"><div className="brand"><b>飞象内容平台</b></div></div></header><main className="config-page"><div className="page-heading"><div><nav className="breadcrumb"><a href="#/">首页</a><span>/</span><span>教材库</span></nav><div className="title-line"><h1>教材库</h1></div></div></div><section className="config-filters panel"><div className="config-filter-row">
- <div><label>学段</label><MetisSelect aria-label="教材库学段" value={stage} options={options(stages)} onChange={(s:Stage)=>{setStage(s);setSubject('');setGrade('');setVersion('')}}/></div>
- <div><label>学科</label><MetisSelect aria-label="教材库学科" value={subject} options={[{label:'全部学科',value:''},...options(subjectsByStage[stage])]} onChange={s=>{setSubject(s);setVersion('')}}/></div>
- <div><label>年级</label><MetisSelect aria-label="教材库年级" value={grade} disabled={stage==='高中'} options={[{label:'全部年级',value:''},...options(grades[stage])]} onChange={setGrade}/></div>
- <div><label>教材版本</label><MetisSelect aria-label="教材库版本" value={version} options={[{label:'全部版本',value:''},...options([...new Set(editions.map(e=>e.name))])]} onChange={setVersion}/></div>
- <div><label>版次</label><EditionYearPicker label="教材库版次" value={year} onChange={setYear}/></div>
- <div><label>教材名称 / ID</label><MetisInput aria-label="搜索教材库" value={keyword} allowClear onChange={e=>setKeyword(e.target.value)}/></div><MetisButton type="primary" onClick={()=>setApplied({stage,subject,grade,version,year,keyword})}>搜索</MetisButton><MetisButton onClick={reset}>重置</MetisButton>
- </div></section><section className="config-results panel"><div className="config-result-bar"><div className="config-view"><h2>教材列表</h2><span>{rows.length} 条</span></div></div>{result.error&&<p role="alert" className="config-error">{result.error}</p>}<div className="config-table-wrap"><table className="config-table"><thead><tr>{['教材ID','学段','学科','年级','教材版本','版次','册数','教材名称','状态'].map(h=><th key={h}>{h}</th>)}</tr></thead><tbody>{rows.map(b=>{const e=data!.editions.find(e=>e.id===b.editionId)!;return <tr key={b.id}><td>{b.id}</td><td>{b.stage}</td><td>{b.subject}</td><td>{b.grade??''}</td><td>{e.name}</td><td>{e.year}</td><td>{bookTitle(b)}</td><td>{editionTitle(e)} {bookTitle(b)}</td><td>{b.status}</td></tr>})}</tbody></table>{!rows.length&&<div className="config-empty">暂无匹配教材</div>}</div></section></main></>
+interface LibraryRow {
+  id: string
+  stage: Stage
+  subject: string
+  grade: string
+  version: string
+  year: string
+  volume: string
+  name: string
+  source: string
+  status: string
+}
+const options = (values: readonly string[]) =>
+  values.map((value) => ({ label: value, value }))
+function readLibrary() {
+  try {
+    const data = loadCatalog()
+    const books: LibraryRow[] = data.books.map((b) => {
+      const e = data.editions.find((e) => e.id === b.editionId)!
+      return {
+        id: b.id,
+        stage: b.stage,
+        subject: b.subject,
+        grade: b.grade ?? '',
+        version: e.name,
+        year: String(e.year),
+        volume: bookTitle(b),
+        name: editionTitle(e) + ' ' + bookTitle(b),
+        source: '示例数据',
+        status: b.status === '上线' ? '已上线' : '已下线',
+      }
+    })
+    const screenshotBooks: LibraryRow[] = ['上册', '下册'].map((volume, i) => ({
+      id: String(i + 1),
+      stage: '小学',
+      subject: '道德与法治',
+      grade: '一年级',
+      version: '统编版',
+      year: '2024',
+      volume,
+      name:
+        '（根据2022年版课程标准修订）义务教育教科书·道德与法治 一年级' + volume,
+      source: 'smartedu',
+      status: '已上线',
+    }))
+    return { books: [...screenshotBooks, ...books] }
+  } catch (e) {
+    return {
+      books: [] as LibraryRow[],
+      error: e instanceof Error ? e.message : '读取失败',
+    }
+  }
+}
+export function TextbookLibraryPage() {
+  const [result] = useState(readLibrary)
+  const [stage, setStage] = useState<Stage>('小学')
+  const [subject, setSubject] = useState('')
+  const [grade, setGrade] = useState('')
+  const [version, setVersion] = useState('')
+  const [year, setYear] = useState('')
+  const [keyword, setKeyword] = useState('')
+  const [volume, setVolume] = useState('')
+  const [source, setSource] = useState('')
+  const [offline, setOffline] = useState(true)
+  const [detail, setDetail] = useState<LibraryRow>()
+  const [applied, setApplied] = useState({
+    stage,
+    subject,
+    grade,
+    version,
+    year,
+    keyword,
+    volume,
+    source,
+    offline,
+  })
+  const candidates = result.books.filter(
+    (b) => b.stage === stage && (!subject || b.subject === subject)
+  )
+  const rows = result.books.filter(
+    (b) =>
+      b.stage === applied.stage &&
+      (!applied.subject || b.subject === applied.subject) &&
+      (!applied.grade || b.grade === applied.grade) &&
+      (!applied.version || b.version === applied.version) &&
+      (!applied.year || b.year === applied.year) &&
+      (!applied.keyword ||
+        (b.name + b.id + b.version).includes(applied.keyword)) &&
+      (!applied.volume || b.volume === applied.volume) &&
+      (!applied.source || b.source.includes(applied.source)) &&
+      (applied.offline || b.status === '已上线')
+  )
+  function reset() {
+    setSubject('')
+    setGrade('')
+    setVersion('')
+    setYear('')
+    setKeyword('')
+    setVolume('')
+    setSource('')
+    setOffline(true)
+    setApplied({
+      stage,
+      subject: '',
+      grade: '',
+      version: '',
+      year: '',
+      keyword: '',
+      volume: '',
+      source: '',
+      offline: true,
+    })
+  }
+  return (
+    <>
+      <header className="global-header">
+        <div className="global-inner">
+          <div className="brand">
+            <b>飞象内容平台</b>
+          </div>
+          <nav className="original-nav">
+            {[
+              '内容库',
+              '内容生产',
+              '任务管理',
+              '培训考试',
+              '薪资管理',
+              '用户管理',
+              '飞象星球',
+              '工具箱',
+              '资源库管理',
+            ].map((label) => (
+              <span key={label}>{label}</span>
+            ))}
+          </nav>
+        </div>
+      </header>
+      <main className="config-page">
+        <div className="page-heading">
+          <div>
+            <nav className="breadcrumb">
+              <a href="#/">首页</a>
+              <span>/</span>
+              <span>教材库</span>
+            </nav>
+            <div className="title-line">
+              <h1>教材库</h1>
+            </div>
+          </div>
+        </div>
+        <section className="config-filters panel">
+          <div className="config-filter-row">
+            <div>
+              <label>阶段</label>
+              <MetisSelect
+                aria-label="教材库学段"
+                value={stage}
+                options={options(stages)}
+                onChange={(s: Stage) => {
+                  setStage(s)
+                  setSubject('')
+                  setGrade('')
+                  setVersion('')
+                  setVolume('')
+                }}
+              />
+            </div>
+            <div>
+              <label>学科</label>
+              <MetisSelect
+                aria-label="教材库学科"
+                value={subject}
+                options={[
+                  { label: '全部学科', value: '' },
+                  ...options(subjectsByStage[stage]),
+                ]}
+                onChange={(s) => {
+                  setSubject(s)
+                  setVersion('')
+                  setVolume('')
+                }}
+              />
+            </div>
+            <div>
+              <label>年级</label>
+              <MetisSelect
+                aria-label="教材库年级"
+                value={grade}
+                disabled={stage === '高中'}
+                options={[
+                  { label: '全部年级', value: '' },
+                  ...options(grades[stage]),
+                ]}
+                onChange={setGrade}
+              />
+            </div>
+            <div>
+              <label>教材版本</label>
+              <MetisSelect
+                aria-label="教材库版本"
+                value={version}
+                options={[
+                  { label: '全部版本', value: '' },
+                  ...options([...new Set(candidates.map((e) => e.version))]),
+                ]}
+                onChange={(v) => {
+                  setVersion(v)
+                  setVolume('')
+                }}
+              />
+            </div>
+            <div>
+              <label>版次</label>
+              <EditionYearPicker
+                label="教材库版次"
+                value={year}
+                onChange={setYear}
+              />
+            </div>
+            <div>
+              <label>关键词</label>
+              <MetisInput
+                aria-label="搜索教材库"
+                placeholder="教材名 / 版本等关键词"
+                value={keyword}
+                allowClear
+                onChange={(e) => setKeyword(e.target.value)}
+              />
+            </div>
+            <div>
+              <label>册</label>
+              <MetisSelect
+                aria-label="教材库册"
+                value={volume}
+                options={[
+                  { label: '全部册次', value: '' },
+                  ...options([
+                    ...new Set(
+                      candidates
+                        .filter((b) => !version || b.version === version)
+                        .map((b) => b.volume)
+                    ),
+                  ]),
+                ]}
+                onChange={setVolume}
+              />
+            </div>
+            <div>
+              <label>来源</label>
+              <MetisInput
+                aria-label="教材库来源"
+                placeholder="如 smartedu，留空不过滤"
+                value={source}
+                allowClear
+                onChange={(e) => setSource(e.target.value)}
+              />
+            </div>
+            <div>
+              <label>含下线</label>
+              <MetisSwitch
+                aria-label="含下线"
+                checked={offline}
+                onChange={setOffline}
+              />
+            </div>
+            <MetisButton
+              type="primary"
+              onClick={() =>
+                setApplied({
+                  stage,
+                  subject,
+                  grade,
+                  version,
+                  year,
+                  keyword,
+                  volume,
+                  source,
+                  offline,
+                })
+              }
+            >
+              搜索
+            </MetisButton>
+            <MetisButton onClick={reset}>重置</MetisButton>
+          </div>
+        </section>
+        <section className="config-results panel">
+          {result.error && (
+            <p role="alert" className="config-error">
+              {result.error}
+            </p>
+          )}
+          <div className="config-table-wrap">
+            <table className="config-table library-table">
+              <thead>
+                <tr>
+                  {[
+                    '教材ID',
+                    '封面',
+                    '教材名称',
+                    '阶段',
+                    '年级',
+                    '学科',
+                    '教材版本',
+                    '版次',
+                    '册',
+                    '来源',
+                    '状态',
+                    '操作',
+                  ].map((h) => (
+                    <th key={h}>{h}</th>
+                  ))}
+                </tr>
+              </thead>
+              <tbody>
+                {rows.map((b) => (
+                  <tr key={b.id}>
+                    <td>{b.id}</td>
+                    <td>
+                      <div className="library-cover" aria-label="封面占位">
+                        <BookOpen size={22} />
+                        <span>{b.subject}</span>
+                      </div>
+                    </td>
+                    <td>
+                      <button
+                        className="library-title"
+                        title={b.name}
+                        onClick={() => setDetail(b)}
+                      >
+                        {b.name}
+                      </button>
+                    </td>
+                    <td>{b.stage}</td>
+                    <td>{b.grade}</td>
+                    <td>{b.subject}</td>
+                    <td>{b.version}</td>
+                    <td>{b.year}</td>
+                    <td>{b.volume}</td>
+                    <td>{b.source}</td>
+                    <td>{b.status}</td>
+                    <td>
+                      <button
+                        className="library-detail"
+                        onClick={() => setDetail(b)}
+                      >
+                        查看详情
+                      </button>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+            {!rows.length && <div className="config-empty">暂无匹配教材</div>}
+          </div>
+        </section>
+      </main>
+      {detail && (
+        <MetisDialog
+          open
+          title="教材详情"
+          width={650}
+          showOk={false}
+          cancelText="关闭"
+          onCancel={() => setDetail(undefined)}
+        >
+          <dl className="node-facts">
+            {Object.entries({
+              教材ID: detail.id,
+              教材名称: detail.name,
+              阶段: detail.stage,
+              年级: detail.grade,
+              学科: detail.subject,
+              教材版本: detail.version,
+              版次: detail.year,
+              册: detail.volume,
+              来源: detail.source,
+              状态: detail.status,
+            }).map(([label, value]) => (
+              <div key={label}>
+                <dt>{label}</dt>
+                <dd>{value || '—'}</dd>
+              </div>
+            ))}
+          </dl>
+        </MetisDialog>
+      )}
+    </>
+  )
 }

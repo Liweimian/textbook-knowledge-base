@@ -345,3 +345,4 @@
 }
 
 .school-workspace>.config-page{width:100%}
+.library-cover{width:48px;height:66px;background:#edf3f7;border:1px solid #d9e3ec;border-radius:3px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;color:#7891a8}.library-cover span{font-size:8px}.library-title,.library-detail{border:0;padding:0;background:transparent;color:#1677ff;font-size:13px;text-align:left}.library-title{display:block;max-width:340px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.library-table td{padding:14px 16px}
