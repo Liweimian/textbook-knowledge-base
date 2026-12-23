@@ -324,8 +324,8 @@ export function TextbookLibraryPage() {
                     '封面',
                     '教材名称',
                     '阶段',
-                    '年级',
                     '学科',
+                    '年级',
                     '教材版本',
                     '版次',
                     '册',
@@ -357,8 +357,8 @@ export function TextbookLibraryPage() {
                       </button>
                     </td>
                     <td>{b.stage}</td>
-                    <td>{b.grade}</td>
                     <td>{b.subject}</td>
+                    <td>{b.grade}</td>
                     <td>{b.version}</td>
                     <td>{b.year}</td>
                     <td>{b.volume}</td>
