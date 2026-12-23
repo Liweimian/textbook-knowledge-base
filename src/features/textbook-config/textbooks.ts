@@ -47,7 +47,7 @@ export function textbookChoices(record: ConfigRecord) {
   return choices
 }
 
-export function highSchoolTextbooks(record: ConfigRecord) {
+export function highSchoolTextbooks(record: Pick<ConfigRecord,'stage'|'subject'|'version'|'edition'>) {
   const catalog = loadCatalog()
   const editions = catalog.editions.filter(
     (e) =>
@@ -60,6 +60,10 @@ export function highSchoolTextbooks(record: ConfigRecord) {
     .filter((b) => editions.some((e) => e.id === b.editionId))
     .map((b) => ({ id: b.id, name: bookTitle(b) }))
   if (books.length) return books
+  if(record.stage==='高中'&&record.subject==='数学'&&record.version==='人教版'&&record.edition==='2019'){
+    return ['必修第一册','必修第二册','必修第三册','选修第一册','选修第二册'].map((name,i)=>({id:'2019'+String(i+1).padStart(3,'0'),name}))
+  }
+
   if (
     record.subject === '数学' &&
     record.version === '人教版' &&

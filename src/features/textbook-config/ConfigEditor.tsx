@@ -54,6 +54,7 @@ export function ConfigEditor({
           term: stage === '高中' ? '全年' : '上学期',
           version: '人教版',
           edition: '2019',
+          selectedTextbooks:stage==='高中'?highSchoolTextbooks({stage,subject:'数学',version:'人教版',edition:'2019'}):undefined,
           enabled: true,
           textbookStatus: stage === '高中' ? undefined : '未启用',
         }
