@@ -27,10 +27,23 @@ const options = (values: readonly string[]) =>
 function readLibrary() {
   try {
     const data = loadCatalog()
+    const idStorageKey='textbook-library.numeric-ids.v1'
+    const savedIds=localStorage.getItem(idStorageKey)
+    const numericIds:Record<string,string>=savedIds?JSON.parse(savedIds):{}
+    if(Object.values(numericIds).some(id=>typeof id!=='string'||!/^\d+$/.test(id)))throw Error('教材ID数据格式有误。')
+    const taken=new Set(['1','2',...Object.values(numericIds)])
+    let nextId=1000000
+    for(const book of data.books){
+      if(numericIds[book.id])continue
+      while(taken.has(String(nextId)))nextId++
+      numericIds[book.id]=String(nextId)
+      taken.add(String(nextId))
+    }
+    localStorage.setItem(idStorageKey,JSON.stringify(numericIds))
     const books: LibraryRow[] = data.books.map((b) => {
       const e = data.editions.find((e) => e.id === b.editionId)!
       return {
-        id: b.id,
+        id: numericIds[b.id],
         stage: b.stage,
         subject: b.subject,
         grade: b.grade ?? '',
