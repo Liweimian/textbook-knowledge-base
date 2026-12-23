@@ -279,8 +279,7 @@ function ConfigWorkspace({
               <label>学期</label>
               <MetisSelect
                 aria-label="学期筛选"
-                value={stage === '高中' ? '' : term}
-                disabled={stage === '高中'}
+                value={term}
                 options={[
                   { label: '全部学期', value: '' },
                   ...options(['全年', '上学期', '下学期']),
