@@ -1,3 +1,4 @@
+import {appendConfigurationInstructions} from './templateInstructions'
 import { MetisButton } from '@yuanfudao/metis-web-component/dist/MetisButton'
 import { MetisDialog } from '@yuanfudao/metis-web-component/dist/MetisDialog'
 import { useRef, useState } from 'react'
@@ -34,9 +35,10 @@ export function downloadSchoolTemplate(schoolId: string, stage: Stage) {
           '0',
         ]
   const workbook = utils.book_new()
-  const sheet = utils.aoa_to_sheet([headers, data])
+  const sheet = utils.aoa_to_sheet([headers, data,...(stage==='高中'?[[schoolId,'高中','数学','高二;高三','','2025','人教版','2020','','']]:[])])
   sheet['!cols'] = headers.map(() => ({ wch: 23 }))
   utils.book_append_sheet(workbook, sheet, '学校教材配置')
+  appendConfigurationInstructions(workbook)
   writeFile(workbook, '学校教材配置模板.xlsx')
 }
 export function SchoolConfigImport({

@@ -1,3 +1,4 @@
+import {appendConfigurationInstructions} from './templateInstructions'
 import { MetisButton } from '@yuanfudao/metis-web-component/dist/MetisButton'
 import { MetisDialog } from '@yuanfudao/metis-web-component/dist/MetisDialog'
 import { useRef, useState } from 'react'
@@ -44,10 +45,12 @@ export function downloadConfigTemplate(scope: 'region' | 'school') {
       '',
       '',
     ],
+    [scope==='region'?'110105':'demo-school-a','高中','数学','高二;高三','','2025-2026','人教版','2020','',''],
   ])
   sheet['!cols'] = headers.map(() => ({ wch: 20 }))
   const wb = utils.book_new()
   utils.book_append_sheet(wb, sheet, '教材配置')
+  appendConfigurationInstructions(wb)
   writeFile(wb, (scope === 'region' ? '区域' : '学校') + '教材配置模板.xlsx')
 }
 export function ConfigImport({
@@ -224,7 +227,7 @@ export function ConfigImport({
     >
       <div className="config-import">
         <p>
-          高中按教材版本、版次配置，年级留空。同一配置范围的已有记录将被更新。
+          高中年级必填，可用分号多选；教材ID留空默认全选，也可用分号指定多个ID。
         </p>
         <div>
           <MetisButton onClick={() => input.current?.click()} loading={busy}>
