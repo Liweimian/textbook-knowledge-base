@@ -1,3 +1,4 @@
+import {TextbookLibraryPage} from './pages/TextbookLibraryPage'
 import { useEffect, useState } from 'react'
 import { CatalogPage } from './pages/CatalogPage'
 import { HomePage } from './pages/HomePage'
@@ -10,6 +11,7 @@ export function App() {
     window.addEventListener('hashchange', update)
     return () => window.removeEventListener('hashchange', update)
   }, [])
+  if (route.startsWith('#/textbook-library')) return <TextbookLibraryPage/>
   if (route.startsWith('#/homework-config/region/textbook'))
     return <TextbookConfigPage key="region" scope="region" />
   if (route.startsWith('#/homework-config/school/textbook'))

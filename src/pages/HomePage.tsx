@@ -12,6 +12,7 @@ export function HomePage() {
       </header>
       <main className="home-page">
         <h1>知识库</h1>
+        <a className="home-entry" href="#/textbook-library"><BookOpen size={26}/><div><h2>教材库</h2><p>按学科、教材版本与版次查找教材</p></div><ArrowRight size={20}/></a>
         <a className="home-entry" href="#/textbook-catalogues">
           <BookOpen size={26} />
           <div>
