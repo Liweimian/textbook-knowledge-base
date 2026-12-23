@@ -350,3 +350,5 @@
 .config-filter-row>.library-offline-filter{flex:0 0 64px;min-width:64px;justify-items:start}
 
 .library-association{width:270px;max-width:270px}
+
+.config-filter-row>.library-association-filter{flex:0 0 240px;min-width:180px;max-width:240px}.library-association-text{display:block;max-width:250px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}@media(max-width:600px){.config-filter-row>.library-association-filter{flex:1 1 180px;max-width:240px}}

@@ -97,8 +97,8 @@ export function TextbookLibraryPage() {
   const [offline, setOffline] = useState(true)
   const [association,setAssociation]=useState('')
   const [associationResult]=useState(readAssociations)
-  const [links,setLinks]=useState(associationResult.data)
-  const [linkMessage,setLinkMessage]=useState(associationResult.error)
+  const links=associationResult.data
+  const linkMessage=associationResult.error
   const [detail, setDetail] = useState<LibraryRow>()
   const [applied, setApplied] = useState({
     stage,
@@ -115,11 +115,7 @@ export function TextbookLibraryPage() {
   const candidates = result.books.filter(
     (b) => b.stage === stage && (!subject || b.subject === subject)
   )
-  const associationOptions=(books:LibraryRow[])=>options([...new Set(books.map(associationName))])
   const linkedName=(book:LibraryRow)=>links[book.id]??associationName(book)
-  function saveAssociation(book:LibraryRow,name:string){
-    try{const next={...links,[book.id]:name};localStorage.setItem(associationStorageKey,JSON.stringify(next));setLinks(next);setLinkMessage('关联已保存')}catch(e){setLinkMessage(e instanceof Error?e.message:'关联保存失败')}
-  }
   const rows = result.books.filter(
     (b) =>
       b.stage === applied.stage &&
@@ -304,7 +300,7 @@ export function TextbookLibraryPage() {
                 onChange={(e) => setSource(e.target.value)}
               />
             </div>
-            <div><label>关联教材名称</label><MetisSelect aria-label="关联教材名称筛选" showSearch optionFilterProp="label" value={association} options={[{label:'全部关联教材',value:''},...options([...new Set([...candidates.map(associationName),...candidates.map(linkedName)])])]} onChange={setAssociation}/></div>
+            <div className="library-association-filter"><label>关联教材名称</label><MetisSelect aria-label="关联教材名称筛选" showSearch optionFilterProp="label" value={association} options={[{label:'全部关联教材',value:''},...options([...new Set([...candidates.map(associationName),...candidates.map(linkedName)])])]} onChange={setAssociation}/></div>
             <div className="library-offline-filter">
               <label>含下线</label>
               <MetisSwitch
@@ -385,7 +381,7 @@ export function TextbookLibraryPage() {
                         {b.name}
                       </button>
                     </td>
-                    <td><MetisSelect className="library-association" aria-label={'关联教材 '+b.id} showSearch optionFilterProp="label" value={linkedName(b)} disabled={!!associationResult.error} options={[...associationOptions(result.books.filter(target=>target.stage===b.stage&&target.subject===b.subject)),...(!result.books.some(target=>associationName(target)===linkedName(b))?[{value:linkedName(b),label:linkedName(b)}]:[])]} onChange={name=>saveAssociation(b,name)}/></td>
+                    <td><span className="library-association-text" title={linkedName(b)}>{linkedName(b)}</span></td>
                     <td>{b.stage}</td>
                     <td>{b.subject}</td>
                     <td>{b.grade}</td>
