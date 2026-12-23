@@ -10,6 +10,7 @@ export interface ConfigRecord {
   term: string
   version: string
   edition: string
+  selectedTextbooks?: { id: string; name: string }[]
   textbookId?: string
   textbookStatus?: '已启用' | '未启用'
   textbookName?: string
@@ -28,7 +29,7 @@ export const years = ['2026-2027', '2025-2026', '2024-2025']
 export const grades: Record<Stage, string[]> = {
   小学: ['一年级', '二年级', '三年级', '四年级', '五年级', '六年级'],
   初中: ['七年级', '八年级', '九年级'],
-  高中: [],
+  高中: ['高一', '高二', '高三'],
 }
 const key = 'textbook-config-demo.v1'
 export const sampleRecords: ConfigRecord[] = [
@@ -122,9 +123,44 @@ export const sampleRecords: ConfigRecord[] = [
     enabled: true,
   },
 ]
+for (const grade of ['高一', '高二', '高三']) {
+  const edition = grade === '高一' ? '2024' : '2020'
+  sampleRecords.push({
+    id: 'demo-2025-' + grade,
+    scope: 'region',
+    targetId: '110105',
+    year: '2025-2026',
+    stage: '高中',
+    subject: '数学',
+    grade,
+    term: '全年',
+    version: '人教版',
+    edition,
+    enabled: true,
+    selectedTextbooks: [
+      '必修第一册',
+      '必修第二册',
+      '选择性必修第一册',
+      '选择性必修第二册',
+      '选择性必修第三册',
+    ].map((name, i) => ({
+      id: edition + String(i + 1).padStart(3, '0'),
+      name,
+    })),
+  })
+}
 export function loadConfigs(): ConfigRecord[] {
   const raw = localStorage.getItem(key)
-  if (!raw) return structuredClone(sampleRecords)
+  if (!raw)
+    return structuredClone(sampleRecords).flatMap((r) =>
+      r.stage === '高中' && !r.grade
+        ? grades.高中.map((grade, i) => ({
+            ...r,
+            id: i ? r.id + '-grade-' + grade : r.id,
+            grade,
+          }))
+        : r
+    )
   const data = JSON.parse(raw)
   if (
     !Array.isArray(data) ||
@@ -145,12 +181,20 @@ export function loadConfigs(): ConfigRecord[] {
     if (row.scope === 'region' && row.targetId === '10010')
       row.targetId = '110105'
   }
-  for (const row of sampleRecords.filter((r) =>
-    r.id.startsWith('screenshot-')
+  for (const row of sampleRecords.filter(
+    (r) => r.id.startsWith('screenshot-')
   )) {
     if (!data.some((r) => r.id === row.id)) data.push(structuredClone(row))
   }
-  return data
+  return data.flatMap((r) =>
+    r.stage === '高中' && !r.grade
+      ? grades.高中.map((grade, i) => ({
+          ...r,
+          id: i ? r.id + '-grade-' + grade : r.id,
+          grade,
+        }))
+      : r
+  )
 }
 export function saveConfigs(records: ConfigRecord[]) {
   localStorage.setItem(key, JSON.stringify(records))
@@ -178,8 +222,8 @@ export function validateRecord(record: ConfigRecord) {
     !grades[record.stage].includes(record.grade ?? '')
   )
     throw Error('请选择对应年级。')
-  if (record.stage === '高中' && record.grade)
-    throw Error('高中配置无须填写年级。')
+  if (record.stage === '高中' && !grades.高中.includes(record.grade ?? ''))
+    throw Error('请选择高中年级。')
   if (!['全年', '上学期', '下学期'].includes(record.term))
     throw Error('学期应为全年、上学期或下学期。')
   if (
@@ -241,9 +285,20 @@ export function effectiveRecords(records: ConfigRecord[], schoolId: string) {
   return [...map.values()]
 }
 
-export function textbookMetadata(record:ConfigRecord){
-  if(record.stage==='高中')return {name:'',version:record.version,edition:record.edition}
-  const name=record.textbookName??`${record.version}(${record.edition}) ${record.grade??''}`
-  const match=/^(.+?)[（(](\d{4})[）)]/.exec(name)
-  return {name,version:match?.[1].trim()??record.version,edition:match?.[2]??record.edition}
+export function textbookMetadata(record: ConfigRecord) {
+  if (record.stage === '高中')
+    return {
+      name: record.selectedTextbooks?.map((b) => b.name).join('、') ?? '',
+      version: record.version,
+      edition: record.edition,
+    }
+  const name =
+    record.textbookName ??
+    `${record.version}(${record.edition}) ${record.grade ?? ''}`
+  const match = /^(.+?)[（(](\d{4})[）)]/.exec(name)
+  return {
+    name,
+    version: match?.[1].trim() ?? record.version,
+    edition: match?.[2] ?? record.edition,
+  }
 }

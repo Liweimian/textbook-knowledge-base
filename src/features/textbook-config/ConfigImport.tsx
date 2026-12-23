@@ -4,7 +4,7 @@ import { useRef, useState } from 'react'
 import { read, utils, writeFile } from 'xlsx'
 import { stages, type Stage } from '../../types'
 import { dimension, grades, validateRecord, type ConfigRecord } from './model'
-import { textbookChoices } from './textbooks'
+import { expandHighSchoolSelection, textbookChoices } from './textbooks'
 const headers = [
   '区域id',
   '学段',
@@ -36,11 +36,11 @@ export function downloadConfigTemplate(scope: 'region' | 'school') {
       scope === 'region' ? '110105' : 'demo-school-a',
       '高中',
       '数学',
+      '高一',
       '',
-      '',
-      '2026-2027',
-      '人教A版',
-      '2019',
+      '2025-2026',
+      '人教版',
+      '2024',
       '',
       '',
     ],
@@ -126,14 +126,8 @@ export function ConfigImport({
           if (!stages.includes(stage as Stage))
             throw Error('学段应为小学、初中或高中。')
           const high = stage === '高中'
-          if (
-            high &&
-            (gradeValue ||
-              (termValue && !(legacy && termValue === '全年')) ||
-              textbookValue ||
-              statusValue)
-          )
-            throw Error('高中年级、学期、教材ID、教材状态请留空。')
+          if (high && (statusValue || (termValue && termValue !== '全年')))
+            throw Error('高中学期、教材状态请留空。')
           const grade = grades[stage as Stage].includes(gradeValue)
             ? gradeValue
             : grades[stage as Stage][
@@ -185,8 +179,18 @@ export function ConfigImport({
               textbookStatus: status,
             })
           }
-          validateRecord(r)
-          parsed.push(r)
+          if (high) {
+            const expanded = expandHighSchoolSelection(
+              r,
+              gradeValue,
+              textbookValue
+            )
+            expanded.forEach(validateRecord)
+            parsed.push(...expanded)
+          } else {
+            validateRecord(r)
+            parsed.push(r)
+          }
         } catch (e) {
           throw Error(
             `第${i + 1}行：${e instanceof Error ? e.message : '数据有误'}`

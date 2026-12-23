@@ -15,7 +15,7 @@ import {
   type ConfigRecord,
 } from './model'
 import { RegionSelector } from './RegionSelector'
-import { textbookChoices } from './textbooks'
+import { highSchoolTextbooks, textbookChoices } from './textbooks'
 const opts = (items: readonly string[]) =>
   items.map((value) => ({ label: value, value }))
 export function ConfigEditor({
@@ -31,11 +31,17 @@ export function ConfigEditor({
   target?: string
   stage: Stage
   onClose: () => void
-  onSave: (r: ConfigRecord) => boolean
+  onSave: (r: ConfigRecord[]) => boolean
 }) {
   const [draft, setDraft] = useState<ConfigRecord>(() =>
     current
-      ? { ...current }
+      ? {
+          ...current,
+          selectedTextbooks:
+            current.stage === '高中'
+              ? current.selectedTextbooks ?? highSchoolTextbooks(current)
+              : undefined,
+        }
       : {
           id: crypto.randomUUID(),
           scope,
@@ -52,6 +58,9 @@ export function ConfigEditor({
           textbookStatus: stage === '高中' ? undefined : '未启用',
         }
   )
+  const [selectedGrades, setSelectedGrades] = useState<string[]>(
+    current?.grade ? [current.grade] : []
+  )
   const [error, setError] = useState('')
   const patch = (value: Partial<ConfigRecord>) => {
     const changed = ['stage', 'subject', 'grade', 'term'].some(
@@ -59,6 +68,13 @@ export function ConfigEditor({
         key in value &&
         value[key as keyof ConfigRecord] !== draft[key as keyof ConfigRecord]
     )
+    const next = { ...draft, ...value }
+    if (
+      next.stage === '高中' &&
+      ['version', 'edition', 'subject', 'stage'].some((k) => k in value)
+    )
+      value.selectedTextbooks = highSchoolTextbooks(next)
+    if (value.stage) setSelectedGrades([])
     setDraft({
       ...draft,
       ...value,
@@ -79,17 +95,23 @@ export function ConfigEditor({
         (!draft.textbookName || !draft.textbookStatus)
       )
         throw Error('请选择教材和教材状态。')
-      validateRecord(draft)
-      if (
-        !onSave({
-          ...draft,
-          version: draft.version.trim(),
-          textbookName: draft.stage === '高中' ? undefined : draft.textbookName,
-          textbookStatus:
-            draft.stage === '高中' ? undefined : draft.textbookStatus,
-        })
-      )
-        setError('保存失败，请检查配置后重试。')
+      if (draft.stage === '高中' && !selectedGrades.length)
+        throw Error('请至少选择一个年级。')
+      if (draft.stage === '高中' && !draft.selectedTextbooks?.length)
+        throw Error('请至少选择一本教材。')
+      const selections =
+        draft.stage === '高中' ? selectedGrades : [draft.grade!]
+      const rows = selections.map((grade, index) => ({
+        ...draft,
+        id: index ? crypto.randomUUID() : draft.id,
+        grade,
+        version: draft.version.trim(),
+        textbookName: draft.stage === '高中' ? undefined : draft.textbookName,
+        textbookStatus:
+          draft.stage === '高中' ? undefined : draft.textbookStatus,
+      }))
+      rows.forEach(validateRecord)
+      if (!onSave(rows)) setError('保存失败，请检查配置后重试。')
     } catch (e) {
       setError(e instanceof Error ? e.message : '保存失败')
     }
@@ -153,6 +175,18 @@ export function ConfigEditor({
           options={opts(subjectsByStage[draft.stage])}
           onChange={(subject) => patch({ subject })}
         />
+        {draft.stage === '高中' && (
+          <>
+            <label>年级</label>
+            <MetisSelect
+              aria-label="配置年级"
+              mode="multiple"
+              value={selectedGrades}
+              options={opts(grades.高中)}
+              onChange={setSelectedGrades}
+            />
+          </>
+        )}
         {draft.stage !== '高中' && (
           <>
             <label>年级</label>
@@ -194,6 +228,26 @@ export function ConfigEditor({
               value={draft.edition}
               onChange={(edition) => patch({ edition })}
               disabled={!draft.version}
+            />
+            <label>教材</label>
+            <MetisSelect
+              aria-label="高中教材"
+              maxTagCount={3}
+              maxTagPlaceholder={items=>`另${items.length}本`}
+              mode="multiple"
+              placeholder="选择版本、版次后默认全选"
+              value={draft.selectedTextbooks?.map((b) => b.id) ?? []}
+              options={highSchoolTextbooks(draft).map((b) => ({
+                value: b.id,
+                label: b.name,
+              }))}
+              onChange={(ids: string[]) =>
+                patch({
+                  selectedTextbooks: highSchoolTextbooks(draft).filter((b) =>
+                    ids.includes(b.id)
+                  ),
+                })
+              }
             />
           </>
         ) : (

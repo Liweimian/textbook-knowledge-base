@@ -1,6 +1,5 @@
 import { MetisButton } from '@yuanfudao/metis-web-component/dist/MetisButton'
 import { MetisDialog } from '@yuanfudao/metis-web-component/dist/MetisDialog'
-import { MetisInput } from '@yuanfudao/metis-web-component/dist/MetisInput'
 import { MetisSelect } from '@yuanfudao/metis-web-component/dist/MetisSelect'
 import { Download, MapPin, Plus, School, Search, Upload } from 'lucide-react'
 import { useState } from 'react'
@@ -11,12 +10,12 @@ import {
 } from '../features/textbook-config/ConfigImport'
 import {
   effectiveRecords,
-  textbookMetadata,
   grades,
   loadConfigs,
   regions,
   saveConfigs,
   schools,
+  textbookMetadata,
   upsertConfigs,
   years,
   type ConfigRecord,
@@ -114,7 +113,7 @@ function ConfigWorkspace({
       r.year === applied.year &&
       r.stage === applied.stage &&
       (!applied.subject || r.subject === applied.subject) &&
-      (applied.stage === '高中' || !applied.grade || r.grade === applied.grade) &&
+      (!applied.grade || r.grade === applied.grade) &&
       (applied.stage === '高中' || !applied.term || r.term === applied.term)
   )
   function persist(next: ConfigRecord[], text: string) {
@@ -131,7 +130,12 @@ function ConfigWorkspace({
   }
   function save(incoming: ConfigRecord[]) {
     try {
-      const next = upsertConfigs(records, incoming)
+      const next = upsertConfigs(
+        editor?.record
+          ? records.filter((r) => r.id !== editor.record!.id)
+          : records,
+        incoming
+      )
       if (!persist(next, `已保存 ${incoming.length} 条教材配置`)) return false
       setEditor(null)
       setImporting(false)
@@ -211,7 +215,19 @@ function ConfigWorkspace({
         </div>
         <section className="config-filters panel">
           <div className="config-filter-row">
-            {!isSchool&&<div className="config-target-search"><label>区域</label><RegionSelector value={filterTarget} allowParent onChange={id=>{setFilterTarget(id);setQuery('')}}/></div>}
+            {!isSchool && (
+              <div className="config-target-search">
+                <label>区域</label>
+                <RegionSelector
+                  value={filterTarget}
+                  allowParent
+                  onChange={(id) => {
+                    setFilterTarget(id)
+                    setQuery('')
+                  }}
+                />
+              </div>
+            )}
             <div>
               <label>学年</label>
               <MetisSelect
@@ -251,8 +267,7 @@ function ConfigWorkspace({
               <label>年级</label>
               <MetisSelect
                 aria-label="年级筛选"
-                value={stage === '高中' ? '' : grade}
-                disabled={stage === '高中'}
+                value={grade}
                 options={[
                   { label: '全部年级', value: '' },
                   ...options(grades[stage]),
@@ -410,8 +425,8 @@ function ConfigWorkspace({
                     <td>{r.year}</td>
                     <td>{r.stage}</td>
                     <td>{r.subject}</td>
-                    <td>{r.stage==='高中'?'':r.grade}</td>
-                    <td>{r.stage==='高中'?'':r.term}</td>
+                    <td>{r.grade}</td>
+                    <td>{r.stage === '高中' ? '' : r.term}</td>
                     <td>{textbookMetadata(r).version}</td>
                     <td>{textbookMetadata(r).edition}</td>
                     <td>{textbookMetadata(r).name}</td>
@@ -441,7 +456,9 @@ function ConfigWorkspace({
                         {r.enabled ? '生效' : '已停用'}
                       </span>
                     </td>
-                    <td>{r.stage==='高中'?'':r.textbookStatus??'已启用'}</td>
+                    <td>
+                      {r.stage === '高中' ? '' : r.textbookStatus ?? '已启用'}
+                    </td>
                     <td>
                       <div className="config-row-actions">
                         <button onClick={() => edit(r)}>
@@ -520,7 +537,7 @@ function ConfigWorkspace({
           target={isSchool ? schoolId : filterTarget}
           stage={stage}
           onClose={() => setEditor(null)}
-          onSave={(r) => save([r])}
+          onSave={save}
         />
       )}
       {importing &&

@@ -4,7 +4,7 @@ import { useRef, useState } from 'react'
 import { read, utils, writeFile } from 'xlsx'
 import type { Stage } from '../../types'
 import { dimension, grades, validateRecord, type ConfigRecord } from './model'
-import { textbookChoices } from './textbooks'
+import { expandHighSchoolSelection, textbookChoices } from './textbooks'
 const headers = [
   '学校id',
   '学段',
@@ -20,7 +20,7 @@ const headers = [
 export function downloadSchoolTemplate(schoolId: string, stage: Stage) {
   const data =
     stage === '高中'
-      ? [schoolId, '高中', '数学', '', '', '2026', '人教A版', '2019', '', '']
+      ? [schoolId, '高中', '数学', '高一', '', '2025', '人教版', '2024', '', '']
       : [
           schoolId,
           stage,
@@ -145,10 +145,16 @@ export function SchoolConfigImport({
             enabled: true,
           }
           if (selectedStage === '高中') {
-            if (gradeValue || textbookId || status || termValue)
-              throw Error(
-                '高中请填写教材版本、版次，年级、学期、教材id及教材状态留空。'
-              )
+            if (status || (termValue && termValue !== '全年'))
+              throw Error('高中学期、教材状态请留空。')
+            const expanded = expandHighSchoolSelection(
+              row,
+              gradeValue,
+              textbookId
+            )
+            expanded.forEach(validateRecord)
+            parsed.push(...expanded)
+            continue
           } else {
             if (!textbookId || !['0', '1'].includes(status))
               throw Error('教材id必填，教材状态应为1或0。')
